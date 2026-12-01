@@ -1,0 +1,297 @@
+{
+  "ex_bp_flat": {
+    "repdbId": "bench-press",
+    "start": "bench-press-start.webp",
+    "peak": "bench-press-peak.webp"
+  },
+  "ex_bp_close": {
+    "repdbId": "close-grip-bench-press",
+    "start": "close-grip-bench-press-start.webp",
+    "peak": "close-grip-bench-press-peak.webp"
+  },
+  "ex_bp_inc": {
+    "repdbId": "incline-bench-press",
+    "start": "incline-bench-press-start.webp",
+    "peak": "incline-bench-press-peak.webp"
+  },
+  "ex_db_flat": {
+    "repdbId": "db-bench-press",
+    "start": "db-bench-press-start.webp",
+    "peak": "db-bench-press-peak.webp"
+  },
+  "ex_db_inc": {
+    "repdbId": "incline-db-press",
+    "start": "incline-db-press-start.webp",
+    "peak": "incline-db-press-peak.webp"
+  },
+  "ex_mach_chest": {
+    "repdbId": "chest-press-machine",
+    "start": "chest-press-machine-start.webp",
+    "peak": "chest-press-machine-peak.webp"
+  },
+  "ex_smith_inc": {
+    "repdbId": "smith-machine-incline-bench-press",
+    "start": "smith-machine-incline-bench-press-start.webp",
+    "peak": "smith-machine-incline-bench-press-peak.webp"
+  },
+  "ex_pec_deck": {
+    "repdbId": "pec-deck",
+    "start": "pec-deck-start.webp",
+    "peak": "pec-deck-peak.webp"
+  },
+  "ex_cable_fly": {
+    "repdbId": "cable-fly",
+    "start": "cable-fly-start.webp",
+    "peak": "cable-fly-peak.webp"
+  },
+  "ex_dips_chest": {
+    "repdbId": "dips",
+    "start": "dips-start.webp",
+    "peak": "dips-peak.webp"
+  },
+  "ex_sh_db_press": {
+    "repdbId": "dumbbell-shoulder-press",
+    "start": "dumbbell-shoulder-press-start.webp",
+    "peak": "dumbbell-shoulder-press-peak.webp"
+  },
+  "ex_sh_bb_press": {
+    "repdbId": "ohp",
+    "start": "ohp-start.webp",
+    "peak": "ohp-peak.webp"
+  },
+  "ex_sh_mach_press": {
+    "repdbId": "machine-shoulder-press",
+    "start": "machine-shoulder-press-start.webp",
+    "peak": "machine-shoulder-press-peak.webp"
+  },
+  "ex_sh_smith_press": {
+    "repdbId": "smith-machine-shoulder-press",
+    "start": "smith-machine-shoulder-press-start.webp",
+    "peak": "smith-machine-shoulder-press-peak.webp"
+  },
+  "ex_sh_lat_raise": {
+    "repdbId": "lateral-raise",
+    "start": "lateral-raise-start.webp",
+    "peak": "lateral-raise-peak.webp"
+  },
+  "ex_sh_cable_lat": {
+    "repdbId": "cable-lateral-raise",
+    "start": "cable-lateral-raise-start.webp",
+    "peak": "cable-lateral-raise-peak.webp"
+  },
+  "ex_sh_mach_lat": {
+    "repdbId": "plate-loaded-lateral-raise",
+    "start": "plate-loaded-lateral-raise-start.webp",
+    "peak": "plate-loaded-lateral-raise-peak.webp"
+  },
+  "ex_sh_rev_fly": {
+    "repdbId": "machine-reverse-fly",
+    "start": "machine-reverse-fly-start.webp",
+    "peak": "machine-reverse-fly-peak.webp"
+  },
+  "ex_sh_bent_fly": {
+    "repdbId": "rear-delt-fly",
+    "start": "rear-delt-fly-start.webp",
+    "peak": "rear-delt-fly-peak.webp"
+  },
+  "ex_sh_face_pull": {
+    "repdbId": "face-pull",
+    "start": "face-pull-start.webp",
+    "peak": "face-pull-peak.webp"
+  },
+  "ex_sh_front_raise": {
+    "repdbId": "dumbbell-front-raise",
+    "start": "dumbbell-front-raise-start.webp",
+    "peak": "dumbbell-front-raise-peak.webp"
+  },
+  "ex_bk_lat_wide": {
+    "repdbId": "lat-pulldown",
+    "start": "lat-pulldown-start.webp",
+    "peak": "lat-pulldown-peak.webp"
+  },
+  "ex_bk_lat_close": {
+    "repdbId": "close-grip-lat-pulldown",
+    "start": "close-grip-lat-pulldown-start.webp",
+    "peak": "close-grip-lat-pulldown-peak.webp"
+  },
+  "ex_bk_pullup": {
+    "repdbId": "pull-up",
+    "start": "pull-up-start.webp",
+    "peak": "pull-up-peak.webp"
+  },
+  "ex_bk_bb_row": {
+    "repdbId": "barbell-row",
+    "start": "barbell-row-start.webp",
+    "peak": "barbell-row-peak.webp"
+  },
+  "ex_bk_db_row": {
+    "repdbId": "single-arm-chest-supported-dumbbell-row",
+    "start": "single-arm-chest-supported-dumbbell-row-start.webp",
+    "peak": "single-arm-chest-supported-dumbbell-row-peak.webp"
+  },
+  "ex_bk_cable_row": {
+    "repdbId": "seated-cable-row",
+    "start": "seated-cable-row-start.webp",
+    "peak": "seated-cable-row-peak.webp"
+  },
+  "ex_bk_chest_row": {
+    "repdbId": "t-bar-row",
+    "start": "t-bar-row-start.webp",
+    "peak": "t-bar-row-peak.webp"
+  },
+  "ex_bk_straight_arm": {
+    "repdbId": "straight-arm-pulldown",
+    "start": "straight-arm-pulldown-start.webp",
+    "peak": "straight-arm-pulldown-peak.webp"
+  },
+  "ex_bk_rack_pull": {
+    "repdbId": "rack-pull",
+    "start": "rack-pull-start.webp",
+    "peak": "rack-pull-peak.webp"
+  },
+  "ex_bk_shrug": {
+    "repdbId": "chest-supported-dumbbell-shrug",
+    "start": "chest-supported-dumbbell-shrug-start.webp",
+    "peak": "chest-supported-dumbbell-shrug-peak.webp"
+  },
+  "ex_bk_hyperext": {
+    "repdbId": "back-extension",
+    "start": "back-extension-start.webp",
+    "peak": "back-extension-peak.webp"
+  },
+  "ex_lg_squat": {
+    "repdbId": "barbell-box-squat",
+    "start": "barbell-box-squat-start.webp",
+    "peak": "barbell-box-squat-peak.webp"
+  },
+  "ex_lg_hack": {
+    "repdbId": "hack-squat",
+    "start": "hack-squat-start.webp",
+    "peak": "hack-squat-peak.webp"
+  },
+  "ex_lg_press": {
+    "repdbId": "leg-press",
+    "start": "leg-press-start.webp",
+    "peak": "leg-press-peak.webp"
+  },
+  "ex_lg_rdl": {
+    "repdbId": "romanian-deadlift",
+    "start": "romanian-deadlift-start.webp",
+    "peak": "romanian-deadlift-peak.webp"
+  },
+  "ex_lg_deadlift": {
+    "repdbId": "deadlift",
+    "start": "deadlift-start.webp",
+    "peak": "deadlift-peak.webp"
+  },
+  "ex_lg_ext": {
+    "repdbId": "leg-extension",
+    "start": "leg-extension-start.webp",
+    "peak": "leg-extension-peak.webp"
+  },
+  "ex_lg_curl_lying": {
+    "repdbId": "leg-curl",
+    "start": "leg-curl-start.webp",
+    "peak": "leg-curl-peak.webp"
+  },
+  "ex_lg_curl_seated": {
+    "repdbId": "seated-leg-curl",
+    "start": "seated-leg-curl-start.webp",
+    "peak": "seated-leg-curl-peak.webp"
+  },
+  "ex_lg_bulgarian": {
+    "repdbId": "bulgarian-split-squat",
+    "start": "bulgarian-split-squat-start.webp",
+    "peak": "bulgarian-split-squat-peak.webp"
+  },
+  "ex_lg_hip_thrust": {
+    "repdbId": "hip-thrust",
+    "start": "hip-thrust-start.webp",
+    "peak": "hip-thrust-peak.webp"
+  },
+  "ex_lg_calf_stand": {
+    "repdbId": "standing-calf-raise",
+    "start": "standing-calf-raise-start.webp",
+    "peak": "standing-calf-raise-peak.webp"
+  },
+  "ex_lg_calf_seat": {
+    "repdbId": "seated-calf-raise",
+    "start": "seated-calf-raise-start.webp",
+    "peak": "seated-calf-raise-peak.webp"
+  },
+  "ex_arm_bb_curl": {
+    "repdbId": "barbell-curl",
+    "start": "barbell-curl-start.webp",
+    "peak": "barbell-curl-peak.webp"
+  },
+  "ex_arm_db_curl": {
+    "repdbId": "bicep-curl",
+    "start": "bicep-curl-start.webp",
+    "peak": "bicep-curl-peak.webp"
+  },
+  "ex_arm_inc_curl": {
+    "repdbId": "incline-db-curl",
+    "start": "incline-db-curl-start.webp",
+    "peak": "incline-db-curl-peak.webp"
+  },
+  "ex_arm_preacher": {
+    "repdbId": "db-preacher-curl",
+    "start": "db-preacher-curl-start.webp",
+    "peak": "db-preacher-curl-peak.webp"
+  },
+  "ex_arm_hammer": {
+    "repdbId": "hammer-curl",
+    "start": "hammer-curl-start.webp",
+    "peak": "hammer-curl-peak.webp"
+  },
+  "ex_arm_cable_curl": {
+    "repdbId": "cable-curl",
+    "start": "cable-curl-start.webp",
+    "peak": "cable-curl-peak.webp"
+  },
+  "ex_arm_pushdown": {
+    "repdbId": "tricep-pushdown",
+    "start": "tricep-pushdown-start.webp",
+    "peak": "tricep-pushdown-peak.webp"
+  },
+  "ex_arm_rope_down": {
+    "repdbId": "v-bar-tricep-pushdown",
+    "start": "v-bar-tricep-pushdown-start.webp",
+    "peak": "v-bar-tricep-pushdown-peak.webp"
+  },
+  "ex_arm_skull": {
+    "repdbId": "skull-crusher",
+    "start": "skull-crusher-start.webp",
+    "peak": "skull-crusher-peak.webp"
+  },
+  "ex_arm_oh_ext": {
+    "repdbId": "overhead-tricep-extension",
+    "start": "overhead-tricep-extension-start.webp",
+    "peak": "overhead-tricep-extension-peak.webp"
+  },
+  "ex_core_leg_raise": {
+    "repdbId": "hanging-leg-raise",
+    "start": "hanging-leg-raise-start.webp",
+    "peak": "hanging-leg-raise-peak.webp"
+  },
+  "ex_core_cable_crunch": {
+    "repdbId": "cable-crunch",
+    "start": "cable-crunch-start.webp",
+    "peak": "cable-crunch-peak.webp"
+  },
+  "ex_core_ab_wheel": {
+    "repdbId": "ab-wheel-rollout",
+    "start": "ab-wheel-rollout-start.webp",
+    "peak": "ab-wheel-rollout-peak.webp"
+  },
+  "ex_core_plank": {
+    "repdbId": "plank",
+    "start": "plank-main.webp",
+    "peak": "plank-main.webp"
+  },
+  "ex_core_russian": {
+    "repdbId": "russian-twist",
+    "start": "russian-twist-start.webp",
+    "peak": "russian-twist-peak.webp"
+  }
+}

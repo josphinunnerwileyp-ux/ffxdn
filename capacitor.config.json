@@ -1,0 +1,10 @@
+{
+  "appId": "com.fxdn.fitness",
+  "appName": "反方向的能",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0d1117",
+    "preferredContentMode": "mobile"
+  }
+}

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="反方向的能" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>反方向的能</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="app-brand">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="8" width="2.5" height="8" rx="1" fill="#ffffff"/>
+            <rect x="5.5" y="6" width="3" height="12" rx="1.2" fill="#ffffff"/>
+            <rect x="8.5" y="10.8" width="7" height="2.4" fill="#ffffff"/>
+            <rect x="15.5" y="6" width="3" height="12" rx="1.2" fill="#ffffff"/>
+            <rect x="19.5" y="8" width="2.5" height="8" rx="1" fill="#ffffff"/>
+            <path d="M13 2L10.5 6.5H12.5L11.5 10L14.5 5.5H12.5L13 2Z" fill="#fde047"/>
+          </svg>
+        </div>
+        <div>
+          <span class="app-title">反方向的能</span>
+          <span class="app-badge">75kg 减脂增力 · 5节点营养配比</span>
+        </div>
+      </div>
+
+      <div class="date-pill">
+        <button class="date-arrow" data-action="shift-date" data-delta="-1" aria-label="前一天">‹</button>
+        <div class="date-label-box">
+          <span id="headerDateLabel">今天</span>
+          <input type="date" id="headerDateInput" aria-label="选择日期" />
+        </div>
+        <button class="date-arrow" data-action="shift-date" data-delta="1" aria-label="后一天">›</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- iOS 添加到主屏幕引导条 -->
+    <div class="pwa-banner" id="pwaInstallBanner">
+      <div class="pwa-banner-text">
+        📱 <strong>放到苹果手机桌面：</strong>装成全屏独立 App，离线秒开不掉签！
+      </div>
+      <button class="pwa-banner-btn" data-open-sheet="installGuideSheet">怎么装桌面</button>
+    </div>
+
+    <!-- ==================== 视图 1：今日饮食 ==================== -->
+    <div class="tab-view active" id="view-diet">
+      <section class="card">
+        <!-- 晨起体重快捷条 -->
+        <div class="quick-bw-strip">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-sub);">
+            ⚖️ 晨起体重：<strong id="dietBwBadge" style="color:var(--primary-bright);">未记录</strong>
+          </div>
+          <button class="btn-pill-soft" style="min-height:30px;padding:0 10px;font-size:11.5px;" data-open-sheet="quickWeighinSheet">记录体重</button>
+        </div>
+
+        <div class="dash-top">
+          <span class="sec-title">今日热量与三大元素总览</span>
+          <button class="btn-pill-soft" data-action="open-target">⚙️ 调节总目标</button>
+        </div>
+
+        <div class="cal-ring-row">
+          <div class="ring-box">
+            <svg width="112" height="112" viewBox="0 0 112 112" style="transform:rotate(-90deg);">
+              <circle cx="56" cy="56" r="45" fill="none" stroke="#1f2631" stroke-width="10" />
+              <circle id="kcalRingArc" cx="56" cy="56" r="45" fill="none" stroke="#00e676" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"
+                style="transition:stroke-dashoffset 0.4s ease, stroke 0.3s;" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-sub" id="ringTopText">还可以吃</span>
+              <span class="ring-val" id="ringCenterVal">2100</span>
+              <span class="ring-unit" id="ringSubText">预算 2100 kcal</span>
+            </div>
+          </div>
+
+          <div class="macros-col">
+            <div>
+              <div class="macro-item-head">
+                <span class="macro-name">蛋白质 (锁肌肉)</span>
+                <span class="macro-num"><span id="proVal">0</span><small> / <span id="proMax">150</span>g</small></span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="proBar" style="width:0%;background:#00e676;"></div></div>
+            </div>
+
+            <div>
+              <div class="macro-item-head">
+                <span class="macro-name">碳水化合物 (推力源)</span>
+                <span class="macro-num"><span id="carbVal">0</span><small> / <span id="carbMax">240</span>g</small></span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="carbBar" style="width:0%;background:#fbbf24;"></div></div>
+            </div>
+
+            <div>
+              <div class="macro-item-head">
+                <span class="macro-name">脂肪 (激素底线)</span>
+                <span class="macro-num"><span id="fatVal">0</span><small> / <span id="fatMax">60</span>g</small></span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="fatBar" style="width:0%;background:#38bdf8;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-sub);">选择今日训练模式：</span>
+          <button class="btn-pill-soft" data-action="apply-full-day">✨ 一键套用全天推荐食谱</button>
+        </div>
+
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="modeTab-afternoon" data-mode="afternoon">☀️ 下午训练日<br/><span style="font-size:10px;opacity:0.85;">2,100 kcal</span></button>
+          <button class="seg-tab" id="modeTab-evening" data-mode="evening">🌙 晚上训练日<br/><span style="font-size:10px;opacity:0.85;">2,100 kcal</span></button>
+          <button class="seg-tab" id="modeTab-rest" data-mode="rest">🛌 休息刷脂日<br/><span style="font-size:10px;opacity:0.85;">1,750 kcal</span></button>
+        </div>
+
+        <div class="strategy-tip" id="modeTipArea"></div>
+      </section>
+
+      <div id="mealCardsHost" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+      <div style="display:flex;justify-content:center;gap:10px;padding:6px 0;flex-wrap:wrap;">
+        <button class="btn-pill-soft" data-action="open-backup">💾 数据备份 / 导出</button>
+        <button class="btn-pill-soft" style="color:var(--danger);border-color:rgba(244,63,94,0.35);background:var(--danger-bg);" data-action="clear-diet">🗑️ 清空今日饮食</button>
+      </div>
+    </div>
+
+    <!-- ==================== 视图 2：品牌食物库 ==================== -->
+    <div class="tab-view" id="view-library">
+      <section class="card">
+        <div class="dash-top">
+          <span class="sec-title">全能食物与补剂库 (<span id="libTotalCount">100+</span>款)</span>
+          <button class="btn-pill-soft" data-action="new-custom-food">+ 自定义新食物</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <input type="text" class="input-ctrl" id="libSearchInput" placeholder="搜名称/品牌/关键词：鸡胸、卤牛肉、燕麦、GNC..." />
+        </div>
+
+        <div class="cat-bar" id="libCatBar">
+          <button class="cat-chip active" data-cat="all">全部</button>
+          <button class="cat-chip" data-cat="meat">肉蛋奶/水产</button>
+          <button class="cat-chip" data-cat="grain">主食/燕麦面点</button>
+          <button class="cat-chip" data-cat="canteen">食堂炒菜/轻食</button>
+          <button class="cat-chip" data-cat="supplement">补剂/蛋白粉</button>
+          <button class="cat-chip" data-cat="produce">果蔬/坚果饮品</button>
+          <button class="cat-chip" data-cat="custom">我的自定义</button>
+        </div>
+
+        <div id="libListContainer" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div>
+      </section>
+    </div>
+
+    <!-- ==================== 视图 3：训练日志（全分化 + 12周8×8 + 训练模板） ==================== -->
+    <div class="tab-view" id="view-bench">
+      <div class="sub-switcher-3">
+        <button class="sub-tab-btn active" id="subTab-split" data-subtab="split">💪 全分化记录</button>
+        <button class="sub-tab-btn" id="subTab-8x8" data-subtab="8x8">🔥 卧推 8×8</button>
+        <button class="sub-tab-btn" id="subTab-routines" data-subtab="routines">📋 训练模板</button>
+      </div>
+
+      <!-- 子视图 A：全分化训练记录 -->
+      <div id="subView-split" style="display:flex;flex-direction:column;gap:12px;">
+        <section class="card">
+          <div class="dash-top">
+            <div>
+              <span class="sec-title">当日训练容量统计</span>
+              <span style="display:block;font-size:11px;color:var(--text-muted);" id="woDateSubLabel">当前记录日期</span>
+            </div>
+            <button class="btn-pill-primary" data-action="open-ex-picker">+ 选动作记一组</button>
+          </div>
+
+          <div class="wo-summary-grid">
+            <div class="wo-stat-box">
+              <div class="wo-stat-val" id="woTotalVolume">0</div>
+              <div class="wo-stat-lbl">有效吨位 (kg)</div>
+            </div>
+            <div class="wo-stat-box">
+              <div class="wo-stat-val" id="woTotalSets">0</div>
+              <div class="wo-stat-lbl">正式总组数</div>
+            </div>
+            <div class="wo-stat-box">
+              <div class="wo-stat-val" id="woPartDist" style="font-size:12.5px;line-height:1.5;">未开练</div>
+              <div class="wo-stat-lbl">训练部位分布</div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-color);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-pill-soft" data-action="open-copy-prev">📋 复制上次</button>
+              <button class="btn-pill-soft" data-action="open-rest-settings">⏱️ 计时设置</button>
+            </div>
+            <button class="btn-pill-soft" style="color:var(--danger);border-color:rgba(244,63,94,0.3);background:var(--danger-bg);" data-action="clear-workout">清空当日</button>
+          </div>
+        </section>
+
+        <div id="todayWorkoutHost" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- 子视图 B：12周卧推 8×8 专项进度 -->
+      <div id="subView-8x8" style="display:none;flex-direction:column;gap:12px;">
+        <section class="bench-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span style="font-size:11px;color:#6ee7b7;font-weight:700;">心平气和的张老师 · 8×8 倒金字塔体系</span>
+              <h2 style="font-size:17px;font-weight:900;margin-top:2px;" id="benchDayTitle">练胸日 B · 往里握（偏三头）</h2>
+            </div>
+            <button data-action="toggle-bench-day" style="min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:12px;font-weight:800;flex-shrink:0;">
+              切换 A/B 日
+            </button>
+          </div>
+
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:8px;line-height:1.5;" id="benchDayDesc"></p>
+
+          <div class="bench-sets-grid" id="benchSetsGrid"></div>
+
+          <div style="margin-top:12px;">
+            <input type="text" class="input-ctrl" id="benchNoteInput" style="min-height:40px;font-size:13px !important;background:rgba(13,17,23,0.65);"
+              placeholder="📝 记录倒金字塔降重情况（如：前6组50kg，后2组47.5kg）" />
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;gap:8px;flex-wrap:wrap;">
+            <span id="benchProgressText" style="color:#6ee7b7;font-weight:800;">已完成 0 / 5 组</span>
+            <div style="display:flex;gap:8px;">
+              <button data-action="start-bench-rest" style="min-height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-size:11.5px;font-weight:800;">⏱️ 3分钟计时</button>
+              <button data-action="sync-8x8" style="min-height:32px;padding:0 10px;border-radius:999px;background:var(--primary);color:#052e22;font-size:11.5px;font-weight:900;">同步写入日志</button>
+              <button data-action="reset-8x8" style="min-height:32px;color:#94a3b8;font-size:12px;">重置</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="dash-top">
+            <span class="sec-title">12 周爬坡总表（目标 80kg 做组）</span>
+            <span style="font-size:11px;color:var(--primary-bright);font-weight:700;">点击切换周次</span>
+          </div>
+          <div id="twelveWeeksList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+      </div>
+
+      <!-- 子视图 C：分化训练计划模板 (Routines) -->
+      <div id="subView-routines" style="display:none;flex-direction:column;gap:12px;">
+        <section class="card">
+          <div class="dash-top">
+            <div>
+              <span class="sec-title">分化训练模板 (Routines)</span>
+              <span style="display:block;font-size:11px;color:var(--text-muted);">一键导入整套动作组合到今天，支持存为个人模板</span>
+            </div>
+            <button class="btn-pill-soft" data-action="save-today-as-routine">+ 存今日为模板</button>
+          </div>
+          <div id="routinesListHost" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== 视图 4：趋势与肌群热力图 ==================== -->
+    <div class="tab-view" id="view-analytics">
+      <!-- 1. 正反面人体肌肉热力图 -->
+      <section class="card">
+        <div class="dash-top">
+          <div>
+            <span class="sec-title">肌肉训练热力图 &amp; 恢复度</span>
+            <span style="display:block;font-size:11px;color:var(--text-muted);">点击身体任意肌群查看刺激组数、关联动作与恢复状态</span>
+          </div>
+        </div>
+        <div id="bodyHeatmapHost"></div>
+      </section>
+
+      <!-- 2. 晨起体重与 7 日移动均线 -->
+      <section class="card">
+        <div class="dash-top">
+          <div>
+            <span class="sec-title">晨起体重与 7 日均线</span>
+            <span style="display:block;font-size:11px;color:var(--text-muted);" id="bwRateSub">75kg 减脂周期 · 自动平滑每日水分波动</span>
+          </div>
+          <button class="btn-pill-soft" data-open-sheet="quickWeighinSheet">⚖️ 记今日体重</button>
+        </div>
+        <div id="bwChartHost"></div>
+      </section>
+
+      <!-- 3. 动作力量 1RM 进步曲线 -->
+      <section class="card">
+        <div class="dash-top">
+          <span class="sec-title">动作力量与 1RM 曲线</span>
+          <select id="strengthExSelect" class="input-ctrl" style="width:auto;min-height:34px;padding:0 10px;font-size:12.5px !important;"></select>
+        </div>
+        <div id="strengthChartHost"></div>
+      </section>
+
+      <!-- 4. 近 7 天热量摄入达标 -->
+      <section class="card">
+        <div class="dash-top">
+          <span class="sec-title">近 7 天热量摄入达标率</span>
+          <span style="font-size:11px;color:var(--amber);font-weight:700;" id="calChartTargetHint">目标 2100 kcal</span>
+        </div>
+        <div id="calChartHost"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ==================== 悬浮组间休息倒计时条 ==================== -->
+  <div class="rest-timer-dock" id="restTimerDock"></div>
+
+  <!-- ==================== 底部固定四栏导航 ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-diet" data-tab="diet">
+        <span class="nav-icon">🥗</span>
+        <span>今日饮食</span>
+      </button>
+      <button class="nav-btn" id="nav-library" data-tab="library">
+        <span class="nav-icon">🥫</span>
+        <span>食物库</span>
+      </button>
+      <button class="nav-btn" id="nav-bench" data-tab="bench">
+        <span class="nav-icon">🏋️</span>
+        <span>训练日志</span>
+      </button>
+      <button class="nav-btn" id="nav-analytics" data-tab="analytics">
+        <span class="nav-icon">📊</span>
+        <span>趋势肌群</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 抽屉 1：选择食物份数/克数记入餐次 ==================== -->
+  <div class="sheet-mask" id="portionSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;" id="pFoodName">食物名称</h3>
+          <p style="font-size:12px;color:var(--text-muted);" id="pFoodBase">基准信息</p>
+        </div>
+        <button data-close-sheet="portionSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);">记入哪个进食节点？</label>
+            <button class="btn-pill-soft" style="min-height:28px;padding:0 10px;font-size:11px;" data-action="edit-current-food">✏️ 校准营养表</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;" id="pMealSelector">
+            <button class="cat-chip active" style="padding:0 4px;font-size:12px;" data-meal="breakfast">早餐</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-meal="lunch">午餐</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-meal="pre">练前</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-meal="post">练后</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-meal="dinner">晚餐</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:inline-flex;background:var(--bg-elevated);border-radius:10px;padding:3px;border:1px solid var(--border-color);">
+            <button id="pModeServing" data-portion-unit="serving" style="min-height:34px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:800;background:var(--primary);color:#052e22;">按份/勺</button>
+            <button id="pModeGram" data-portion-unit="gram" style="min-height:34px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:800;color:var(--text-sub);">按克(g)</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="number" step="any" min="0.1" id="pAmountInput"
+              style="width:92px;height:42px;border:1.5px solid var(--primary);border-radius:10px;text-align:center;font-weight:900;background:var(--bg-elevated);color:#fff;" />
+            <span id="pUnitLabel" style="font-size:13px;font-weight:700;color:var(--text-sub);">份</span>
+          </div>
+        </div>
+
+        <div id="pQuickChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-elevated);padding:11px 14px;border-radius:12px;border:1px solid var(--primary-border);font-size:12.5px;">
+          <div>预计摄入：<strong id="pLiveKcal" style="color:var(--primary-bright);font-size:18px;">0</strong> kcal</div>
+          <div style="color:var(--text-sub);">蛋 <strong id="pLivePro" style="color:#fff;">0</strong>g · 碳 <strong id="pLiveCarb" style="color:#fff;">0</strong>g · 脂 <strong id="pLiveFat" style="color:#fff;">0</strong>g</div>
+        </div>
+
+        <button class="btn-full-primary" data-action="confirm-portion">✓ 确认记入今日饮食</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 2：录入/编辑自定义品牌食物 ==================== -->
+  <div class="sheet-mask" id="customFoodSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;" id="cfSheetTitle">+ 自定义新食物</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">填每100g或每份的蛋白/碳水/脂肪，自动算热量并永久保存</p>
+        </div>
+        <button data-close-sheet="customFoodSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="cfEditId" value="" />
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">品牌与食物名称 *</label>
+          <input type="text" class="input-ctrl" id="cfName" placeholder="例如：米当卡燕麦片 / 光和力量去皮鸭腿" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">单位名称（勺/袋/根/份）</label>
+            <input type="text" class="input-ctrl" id="cfUnit" value="份" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">每份克数 (g) *</label>
+            <input type="number" class="input-ctrl" id="cfGrams" value="100" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--primary-bright);display:block;margin-bottom:4px;">蛋白质 (g) *</label>
+            <input type="number" step="any" class="input-ctrl" id="cfPro" placeholder="20" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px;">碳水 (g) *</label>
+            <input type="number" step="any" class="input-ctrl" id="cfCarb" placeholder="5" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--blue);display:block;margin-bottom:4px;">脂肪 (g) *</label>
+            <input type="number" step="any" class="input-ctrl" id="cfFat" placeholder="2" />
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">自动换算热量 (kcal，也可手动微调) *</label>
+          <input type="number" step="any" class="input-ctrl" id="cfKcal" placeholder="自动按 蛋白×4 + 碳水×4 + 脂肪×9 计算" />
+        </div>
+
+        <button class="btn-full-primary" data-action="save-custom-food">保存并加入品牌食物库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 3：选择动作并录入组数与重量 ==================== -->
+  <div class="sheet-mask" id="exercisePickerSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">💪 选择健身动作并记组</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">60+ 常见动作均配动态示意图，支持热身/正式/力竭/递减组</p>
+        </div>
+        <button data-close-sheet="exercisePickerSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="input-ctrl" id="exSearchInput" placeholder="搜动作：侧平举、高位下拉、深蹲、卧推..." />
+          <button class="btn-pill-soft" style="min-height:44px;border-radius:13px;flex-shrink:0;" data-action="open-custom-ex">+ 自定义</button>
+        </div>
+
+        <div class="cat-bar" id="exPartBar" style="margin-bottom:0;">
+          <button class="cat-chip active" data-part="all">全部部位</button>
+          <button class="cat-chip" data-part="chest">胸部</button>
+          <button class="cat-chip" data-part="shoulder">肩部</button>
+          <button class="cat-chip" data-part="back">背部</button>
+          <button class="cat-chip" data-part="legs">腿部</button>
+          <button class="cat-chip" data-part="arms_core">手臂/核心</button>
+        </div>
+
+        <div id="exSheetList" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;"></div>
+
+        <div id="exLoggerBox" style="background:var(--bg-elevated);border:1px solid var(--primary-border);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:14.5px;font-weight:900;color:#fff;" id="selExName">哑铃侧平举</div>
+              <div style="font-size:11px;color:var(--primary-bright);margin-top:2px;" id="selExHistoryHint">历史参考：暂无记录</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button class="btn-guide-badge" data-action="open-selected-ex-guide">🖼️ 看动作图解</button>
+              <span class="part-badge" id="selExPartTag">肩部</span>
+            </div>
+          </div>
+
+          <!-- 组类型选择 -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;" id="setTypeSelector">
+            <button class="cat-chip active" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="normal">正式组</button>
+            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="warmup">W 热身</button>
+            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="failure">F 力竭</button>
+            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="drop">D 递减</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">重量 (kg)</label>
+              <input type="number" step="any" min="0" class="input-ctrl" id="inWoWeight" value="10" style="text-align:center;font-weight:900;background:var(--bg-card);" />
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">每组次数</label>
+              <input type="number" step="1" min="1" class="input-ctrl" id="inWoReps" value="12" style="text-align:center;font-weight:900;background:var(--bg-card);" />
+            </div>
+            <div>
+              <label style="font-size:11.5px;font-weight:700;color:var(--primary-bright);display:block;margin-bottom:4px;">添加组数</label>
+              <input type="number" step="1" min="1" max="12" class="input-ctrl" id="inWoSets" value="1" style="text-align:center;font-weight:900;background:var(--bg-card);border-color:var(--primary);" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="1">单组 (+1)</button>
+            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="3">批量 +3组</button>
+            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="4">批量 +4组</button>
+            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-delta-w="2.5">+2.5kg</button>
+            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-delta-w="-2.5">-2.5kg</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-sub);">
+            <span>本次新增容量：<strong id="woLiveCap" style="color:var(--primary-bright);">120</strong> kg</span>
+            <span style="font-size:11px;color:var(--text-muted);" id="woE1rmPreview">估算1RM：14.0 kg</span>
+          </div>
+
+          <button class="btn-full-primary" data-action="commit-workout">✓ 记录该组并开始休息计时</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 4：动作示意图与发力解析 ==================== -->
+  <div class="sheet-mask" id="exerciseGuideSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;" id="guideExTitle">动作示意图</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);" id="guideExSub">器材 · 目标肌群</p>
+        </div>
+        <button data-close-sheet="exerciseGuideSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="guideModeTabs"></div>
+
+        <div id="guideVisualHost"></div>
+
+        <div id="guideMuscleMapHost"></div>
+
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:12px;">
+          <div style="font-size:13px;font-weight:800;color:var(--primary-bright);margin-bottom:6px;">🎯 核心动作要领与防伤提醒</div>
+          <ol id="guideCuesList" style="padding-left:18px;font-size:12.5px;color:var(--text-sub);display:flex;flex-direction:column;gap:5px;"></ol>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label class="btn-pill-soft" style="flex:1;min-height:42px;justify-content:center;border-radius:12px;cursor:pointer;">
+            📷 上传相册参考图
+            <input type="file" accept="image/*" id="customExPhotoInput" style="display:none;" />
+          </label>
+          <button class="btn-pill-soft" id="btnRemoveExPhoto" style="min-height:42px;border-radius:12px;color:var(--danger);border-color:rgba(244,63,94,0.35);background:var(--danger-bg);display:none;">清除自拍图</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 5：自定义健身动作 ==================== -->
+  <div class="sheet-mask" id="customExerciseSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3 style="font-size:16px;font-weight:800;">+ 添加自定义健身动作</h3>
+        <button data-close-sheet="customExerciseSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">动作名称 *</label>
+          <input type="text" class="input-ctrl" id="ceName" placeholder="例如：悍马机上斜推胸 / 单臂绳索划船" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">所属训练部位 *</label>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;" id="cePartSelector">
+            <button class="cat-chip active" style="padding:0 4px;font-size:12px;" data-part="chest">胸部</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-part="shoulder">肩部</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-part="back">背部</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-part="legs">腿部</button>
+            <button class="cat-chip" style="padding:0 4px;font-size:12px;" data-part="arms_core">手臂核心</button>
+          </div>
+        </div>
+        <button class="btn-full-primary" data-action="save-custom-ex">保存动作并去记组</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 6：一键复制上次同部位训练模板 ==================== -->
+  <div class="sheet-mask" id="copyPrevWorkoutSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">📋 一键复制上次同部位训练</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">自动检索最近一次该部位的训练动作与组数并导入今天</p>
+        </div>
+        <button data-close-sheet="copyPrevWorkoutSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:8px;" id="prevTemplatesHost"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 7：快速记录晨起体重 ==================== -->
+  <div class="sheet-mask" id="quickWeighinSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">⚖️ 记录晨起空腹体重</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);" id="bwSheetDateHint">记录到当前日期，自动计算 7 日均线</p>
+        </div>
+        <button data-close-sheet="quickWeighinSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+          <button class="cat-chip" data-bw-delta="-0.1">-0.1kg</button>
+          <input type="number" step="0.1" min="30" max="200" id="inBwValue" class="input-ctrl" style="width:120px;text-align:center;font-weight:900;font-size:20px !important;border-color:var(--primary);" value="75.0" />
+          <button class="cat-chip" data-bw-delta="0.1">+0.1kg</button>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">减脂目标体重 (kg)</label>
+          <input type="number" step="0.5" min="40" max="150" id="inBwTarget" class="input-ctrl" value="68.0" />
+        </div>
+        <button class="btn-full-primary" data-action="save-bw">✓ 保存今日体重</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 8：组间休息计时设置 ==================== -->
+  <div class="sheet-mask" id="restSettingsSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3 style="font-size:16px;font-weight:800;">⏱️ 组间休息倒计时设置</h3>
+        <button data-close-sheet="restSettingsSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">常规动作休息 (秒)</label>
+            <input type="number" id="inRestDefault" class="input-ctrl" value="90" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--primary-bright);display:block;margin-bottom:4px;">8×8 卧推休息 (秒)</label>
+            <input type="number" id="inRestBench" class="input-ctrl" value="180" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);padding:12px;border-radius:12px;font-size:13px;">
+          <span>记组后自动启动倒计时</span>
+          <input type="checkbox" id="inRestAuto" checked style="width:20px;height:20px;" />
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);padding:12px;border-radius:12px;font-size:13px;">
+          <span>到点播放提示音与振动</span>
+          <input type="checkbox" id="inRestSound" checked style="width:20px;height:20px;" />
+        </label>
+        <button class="btn-full-primary" data-action="save-rest-cfg">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 9：放到苹果手机桌面指引 ==================== -->
+  <div class="sheet-mask" id="installGuideSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">📱 如何把「反方向的能」装到 iPhone</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">双轨方案：免签 Safari 桌面 App / 原生 .ipa 自签装机</p>
+        </div>
+        <button data-close-sheet="installGuideSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.6;">
+        <div style="background:var(--primary-tint);border:1px solid var(--primary-border);border-radius:14px;padding:12px;">
+          <strong style="color:var(--primary-bright);">✅ 方式一：离线 PWA（永不掉签 · 最推荐）</strong>
+          <p style="margin-top:4px;color:var(--text-sub);">
+            1. 推送代码到 GitHub 后自动发布 Pages 链接，用 iPhone 自带 <strong style="color:#fff;">Safari 浏览器</strong> 打开。<br/>
+            2. 点击底部 <strong style="color:#fff;">分享按钮 ↑ →「添加到主屏幕」</strong>。<br/>
+            3. 桌面生成独立黑绿图标，内置 Service Worker 全量离线缓存，无网也能随时查动作图解、记饮食和训练！
+          </p>
+        </div>
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:12px;">
+          <strong style="color:#fff;">📦 方式二：原生 iOS App (.ipa)</strong>
+          <p style="margin-top:4px;color:var(--text-sub);">
+            仓库已配好 Capacitor `ios/` 工程与 GitHub Actions 自动云端打包流程：每次推送代码即可在 GitHub Actions 下载 `反方向的能-unsigned.ipa`，在 Windows 上用 <strong style="color:#fff;">Sideloadly</strong> 或 <strong style="color:#fff;">AltStore</strong> 装进 iPhone，解锁锁屏休息通知与原生文件分享！
+          </p>
+        </div>
+        <button class="btn-full-primary" data-close-sheet="installGuideSheet">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 10：调节总目标 & 数据备份 ==================== -->
+  <div class="sheet-mask" id="targetSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3 style="font-size:16px;font-weight:800;">⚙️ 每日总营养预算设置</h3>
+        <button data-close-sheet="targetSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">每日总热量 (kcal)</label>
+            <input type="number" class="input-ctrl" id="inTgKcal" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">蛋白质目标 (g)</label>
+            <input type="number" class="input-ctrl" id="inTgPro" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">碳水目标 (g)</label>
+            <input type="number" class="input-ctrl" id="inTgCarb" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">脂肪上限 (g)</label>
+            <input type="number" class="input-ctrl" id="inTgFat" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-pill-soft" style="flex:1;min-height:46px;border-radius:14px;justify-content:center;" data-action="reset-targets">恢复默认配比</button>
+          <button class="btn-full-primary" style="flex:2;" data-action="save-targets">保存目标</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="backupSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h3 style="font-size:16px;font-weight:800;">💾 数据备份与跨设备迁移</h3>
+        <button data-close-sheet="backupSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:10px;">
+        <p style="font-size:12px;color:var(--text-muted);">导出所有饮食记录、自定义食物、训练日志、体重与自拍参考图。支持直接导出 `.json` 文件保存到 iPhone「文件」App！</p>
+        <button class="btn-full-primary" data-action="export-backup-file">📤 导出 .json 备份文件 (iPhone 文件/隔空投送)</button>
+        <textarea id="backupTextarea" rows="4" class="input-ctrl" style="padding:10px;min-height:95px;font-size:12px !important;" placeholder="或点击下方生成文本备份码 / 粘贴备份码点恢复..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-pill-soft" style="flex:1;min-height:42px;border-radius:12px;justify-content:center;" data-action="export-backup-text">生成并复制文本</button>
+          <label class="btn-pill-soft" style="flex:1;min-height:42px;border-radius:12px;justify-content:center;cursor:pointer;">
+            📂 从 .json 文件导入
+            <input type="file" accept=".json,application/json" id="backupFileInput" style="display:none;" />
+          </label>
+          <button class="btn-pill-soft" style="flex:1;min-height:42px;border-radius:12px;justify-content:center;background:var(--primary);color:#052e22;" data-action="import-backup-text">文本恢复</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-tip" id="toastTip">已保存</div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
