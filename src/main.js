@@ -1,7 +1,8 @@
 import './styles/main.css';
 
 import { BUILTIN_FOODS, MEAL_QUOTAS } from './data/foods.js';
-import { BUILTIN_EXERCISES, PART_LABELS } from './data/exercises.js';
+import { BUILTIN_EXERCISES, EXERCISE_UI_CATEGORIES, PART_LABELS } from './data/exercises.js';
+import { MUSCLE_GROUPS } from './data/muscles.js';
 import { BENCH_WEEKS, BUILTIN_ROUTINES } from './data/routines.js';
 import {
   MEAL_ORDER,
@@ -58,7 +59,8 @@ let activePortionFood = null;
 let portionUnitMode = 'serving';
 
 let exPartFilter = 'all';
-let selectedExercise = BUILTIN_EXERCISES[14]; // 默认选中哑铃侧平举
+let exSubGroupFilter = 'all';
+let selectedExercise = BUILTIN_EXERCISES.find((e) => e.id === 'ex_sh_lat_raise') || BUILTIN_EXERCISES[0];
 let selectedSetType = 'normal';
 let customExPart = 'chest';
 
@@ -186,7 +188,8 @@ function switchMainView(tab) {
   } else if (tab === 'analytics') {
     renderAnalyticsTab();
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const sc = document.getElementById('mainScrollWrap');
+  if (sc) sc.scrollTop = 0;
 }
 
 function shiftDate(delta) {
@@ -524,6 +527,55 @@ function switchWorkoutSubTab(sub) {
   });
 }
 
+function getExerciseUiCategory(ex) {
+  if (ex.subPart) return ex.subPart;
+  return ex.part === 'arms_core' ? 'arms' : ex.part;
+}
+
+function setExPickerStage(stage) {
+  const browseEl = document.getElementById('exBrowseStage');
+  const logEl = document.getElementById('exLogStage');
+  if (browseEl) browseEl.style.display = stage === 'browse' ? 'flex' : 'none';
+  if (logEl) logEl.style.display = stage === 'log' ? 'flex' : 'none';
+}
+
+function renderExercisePickerFilters() {
+  const allEx = getCombinedExercises();
+  const countSub = document.getElementById('exTotalCountSub');
+  if (countSub) {
+    countSub.textContent = `${allEx.length} 款商用器械与自由重量动作 · 支持俗称检索`;
+  }
+
+  const partBar = document.getElementById('exPartBar');
+  if (partBar) {
+    partBar.innerHTML = EXERCISE_UI_CATEGORIES.map((cat) => {
+      const cnt =
+        cat.id === 'all'
+          ? allEx.length
+          : allEx.filter((ex) => getExerciseUiCategory(ex) === cat.id).length;
+      const activeCls = exPartFilter === cat.id ? 'active' : '';
+      return `<button class="cat-chip ${activeCls}" data-part="${cat.id}">${cat.id === 'all' ? '' : `${cat.icon} `}${cat.label} (${cnt})</button>`;
+    }).join('');
+  }
+
+  const subBar = document.getElementById('exSubGroupBar');
+  if (subBar) {
+    const activeCat = EXERCISE_UI_CATEGORIES.find((c) => c.id === exPartFilter);
+    if (activeCat && activeCat.subGroups && activeCat.subGroups.length > 0) {
+      subBar.style.display = 'flex';
+      subBar.innerHTML = activeCat.subGroups
+        .map(
+          (sg) =>
+            `<button class="cat-chip ${exSubGroupFilter === sg.id ? 'active' : ''}" data-subgroup="${sg.id}">${sg.label}</button>`
+        )
+        .join('');
+    } else {
+      subBar.style.display = 'none';
+      subBar.innerHTML = '';
+    }
+  }
+}
+
 function renderWorkoutSplitView() {
   const sets = getDayWorkouts(appState.date);
   const prSetIds = detectPRSetIds(appState.workoutLogs, appState.date);
@@ -542,30 +594,6 @@ function renderWorkoutSplitView() {
     partCounts[pName] = (partCounts[pName] || 0) + (isWarmup ? 0 : 1);
   });
 
-  document.getElementById('woTotalVolume').textContent = Math.round(totalVol);
-  document.getElementById('woTotalSets').textContent = workingSetsCount;
-  const keys = Object.keys(partCounts).filter((k) => partCounts[k] > 0);
-  document.getElementById('woPartDist').textContent = keys.length
-    ? keys.map((k) => `${k}${partCounts[k]}组`).join(' ')
-    : sets.length > 0
-      ? '仅热身组'
-      : '未开练';
-
-  const host = document.getElementById('todayWorkoutHost');
-  if (!host) return;
-
-  if (sets.length === 0) {
-    host.innerHTML = `
-      <section class="card" style="text-align:center;padding:24px 16px;">
-        <div style="font-size:28px;margin-bottom:6px;">🏋️</div>
-        <div style="font-size:14px;font-weight:800;color:var(--text-main);">今日还没有训练记录</div>
-        <div style="font-size:12px;color:var(--text-muted);margin:4px 0 14px;">点右上角选动作记组，或在「训练模板」一键导入整套动作</div>
-        <button class="btn-pill-primary" data-action="open-ex-picker">+ 开始记录第一个动作</button>
-      </section>
-    `;
-    return;
-  }
-
   const groups = [];
   const groupMap = {};
   sets.forEach((s, rawIdx) => {
@@ -576,7 +604,71 @@ function renderWorkoutSplitView() {
     groupMap[s.exId].items.push({ data: s, rawIdx });
   });
 
-  const exLookup = new Map(getCombinedExercises().map((e) => [e.id, e]));
+  document.getElementById('woTotalVolume').textContent = Math.round(totalVol);
+  document.getElementById('woTotalSets').textContent = workingSetsCount;
+  const exCountEl = document.getElementById('woTotalExercises');
+  if (exCountEl) exCountEl.textContent = groups.length;
+
+  const distRow = document.getElementById('woPartDistRow');
+  const keys = Object.keys(partCounts).filter((k) => partCounts[k] > 0);
+  if (distRow) {
+    if (keys.length) {
+      distRow.style.display = 'flex';
+      distRow.innerHTML = keys
+        .map((k) => `<span class="wo-part-pill">${k} · ${partCounts[k]} 组</span>`)
+        .join('');
+    } else if (sets.length > 0) {
+      distRow.style.display = 'flex';
+      distRow.innerHTML = '<span class="wo-part-pill">仅热身组</span>';
+    } else {
+      distRow.style.display = 'none';
+      distRow.innerHTML = '';
+    }
+  }
+
+  const clearBtn = document.getElementById('btnClearWorkout');
+  if (clearBtn) clearBtn.style.display = sets.length > 0 ? 'inline-flex' : 'none';
+
+  const host = document.getElementById('todayWorkoutHost');
+  if (!host) return;
+
+  const allEx = getCombinedExercises();
+
+  if (sets.length === 0) {
+    const partCards = EXERCISE_UI_CATEGORIES.filter((c) => c.id !== 'all')
+      .map((cat) => {
+        const cnt = allEx.filter((ex) => getExerciseUiCategory(ex) === cat.id).length;
+        return `
+          <button class="wo-quick-card" data-quick-start-part="${cat.id}">
+            <div class="wo-quick-top">
+              <span class="wo-quick-title"><span>${cat.icon}</span><span>${cat.label}</span></span>
+              <span class="wo-quick-count">${cnt}款</span>
+            </div>
+            <div class="wo-quick-sub">${escapeHtml(cat.desc)}</div>
+          </button>
+        `;
+      })
+      .join('');
+
+    host.innerHTML = `
+      <section class="card">
+        <div class="wo-quickstart-head">
+          <div>
+            <span class="sec-title">按部位快速开练 (${allEx.length}款)</span>
+            <span style="display:block;font-size:11px;color:var(--text-muted);margin-top:2px;">点击任意部位直达全高动作库（含 Y举/推肩/面拉/反飞 等细分动作）</span>
+          </div>
+        </div>
+        <div class="wo-quickstart-grid">${partCards}</div>
+        <div class="wo-empty-shortcuts">
+          <button class="btn-pill-soft" style="justify-content:center;min-height:42px;border-radius:12px;" data-subtab="8x8">🔥 练胸日 8×8 计划</button>
+          <button class="btn-pill-soft" style="justify-content:center;min-height:42px;border-radius:12px;" data-subtab="routines">📋 导入分化模板</button>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  const exLookup = new Map(allEx.map((e) => [e.id, e]));
 
   host.innerHTML = groups
     .map((g) => {
@@ -626,11 +718,12 @@ function renderWorkoutSplitView() {
               ${thumbUrl ? `<img src="${thumbUrl}" alt="" loading="lazy" class="ex-thumb-mini" data-open-guide="${g.exId}" />` : ''}
               <div style="min-width:0;flex:1;">
                 <div style="font-size:14.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.exName)}</div>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">正式 ${workingItems.length} 组 · 容量 ${gVol} kg</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${exObj?.subLabel ? `${escapeHtml(exObj.subLabel)} · ` : ''}正式 ${workingItems.length} 组 · ${gVol} kg</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
               <button class="btn-guide-badge" data-open-guide="${g.exId}">🎬 演示</button>
+              <button class="btn-copy-set" data-quick-log-ex="${g.exId}">+ 加一组</button>
               <span class="part-badge">${PART_LABELS[g.part] || '训练'}</span>
             </div>
           </div>
@@ -644,17 +737,38 @@ function renderWorkoutSplitView() {
 function renderExerciseListInSheet() {
   const box = document.getElementById('exSheetList');
   if (!box) return;
-  const kw = (document.getElementById('exSearchInput')?.value || '').trim().toLowerCase();
+  const kwRaw = (document.getElementById('exSearchInput')?.value || '').trim().toLowerCase();
+  const clearBtn = document.getElementById('btnClearExSearch');
+  if (clearBtn) clearBtn.style.display = kwRaw.length > 0 ? 'flex' : 'none';
+
+  const tokens = kwRaw ? kwRaw.split(/\s+/).filter(Boolean) : [];
   const allEx = getCombinedExercises();
 
   const filtered = allEx.filter((ex) => {
-    const okPart = exPartFilter === 'all' || ex.part === exPartFilter;
-    const okKw = !kw || ex.name.toLowerCase().includes(kw) || (ex.equipment && ex.equipment.toLowerCase().includes(kw));
-    return okPart && okKw;
+    const uiCat = getExerciseUiCategory(ex);
+    const okPart = exPartFilter === 'all' || uiCat === exPartFilter;
+    const okSub = exSubGroupFilter === 'all' || ex.subGroup === exSubGroupFilter;
+    if (!okPart || !okSub) return false;
+    if (!tokens.length) return true;
+
+    const muscleNames = [...(ex.primaryMuscles || []), ...(ex.secondaryMuscles || [])]
+      .map((m) => MUSCLE_GROUPS[m]?.name || '')
+      .join(' ');
+    const haystack = [
+      ex.name,
+      ex.equipment || '',
+      ex.subLabel || '',
+      ...(ex.aliases || []),
+      muscleNames
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return tokens.every((t) => haystack.includes(t));
   });
 
   if (filtered.length === 0) {
-    box.innerHTML = '<div class="log-empty">没有找到该动作？点右上角 <strong>+ 自定义</strong> 添加即可！</div>';
+    box.innerHTML = '<div class="log-empty">没有找到该动作？试试更换部位标签，或点右上角 <strong>+ 自定义</strong> 添加！</div>';
     return;
   }
 
@@ -662,13 +776,16 @@ function renderExerciseListInSheet() {
     .map((ex) => {
       const active = selectedExercise && selectedExercise.id === ex.id;
       const thumbUrl = getRepdbUrls(ex)?.start || '';
+      const subText = [ex.subLabel || PART_LABELS[ex.part] || '训练', ex.equipment || '器械', ex.videoSlug ? '🎬720p视频' : '']
+        .filter(Boolean)
+        .join(' · ');
       return `
-        <div class="food-card-row ${active ? 'food-card-pinned' : ''}" style="padding:8px 10px;" data-select-ex="${ex.id}">
-          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+        <div class="ex-list-card ${active ? 'selected' : ''}" data-select-ex="${ex.id}">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
             ${thumbUrl ? `<img src="${thumbUrl}" alt="" loading="lazy" class="ex-thumb-mini" data-open-guide="${ex.id}" />` : ''}
             <div style="min-width:0;flex:1;">
               <div style="font-size:13.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ex.name)}</div>
-              <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(ex.equipment || '器械')}${ex.videoSlug ? ' · 🎬720p视频' : ''}</div>
+              <div class="ex-list-subline">${escapeHtml(subText)}</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -689,6 +806,23 @@ function selectExerciseForLog(exId) {
 
   document.getElementById('selExName').textContent = ex.name;
   document.getElementById('selExPartTag').textContent = PART_LABELS[ex.part] || '训练';
+  const subMetaEl = document.getElementById('selExSubMeta');
+  if (subMetaEl) {
+    subMetaEl.textContent = [ex.subLabel || PART_LABELS[ex.part] || '综合', ex.equipment || '自由/固定器械']
+      .filter(Boolean)
+      .join(' · ');
+  }
+  const thumbEl = document.getElementById('selExThumb');
+  const thumbUrl = getRepdbUrls(ex)?.start || '';
+  if (thumbEl) {
+    if (thumbUrl) {
+      thumbEl.src = thumbUrl;
+      thumbEl.style.display = 'block';
+    } else {
+      thumbEl.removeAttribute('src');
+      thumbEl.style.display = 'none';
+    }
+  }
 
   const ref = getPreviousBestForExercise(appState.workoutLogs, ex.id);
   const wInp = document.getElementById('inWoWeight');
@@ -1085,7 +1219,9 @@ function bindGlobalEvents() {
       return;
     }
 
-    const btn = target.closest('button, [data-open-food], [data-select-ex], [data-bench-week]');
+    const btn = target.closest(
+      'button, [data-open-food], [data-select-ex], [data-bench-week], [data-open-guide], [data-quick-start-part], [data-quick-log-ex]'
+    );
     if (!btn) return;
 
     // 关闭抽屉按钮
@@ -1195,28 +1331,60 @@ function bindGlobalEvents() {
       return;
     }
 
+    // 快速从空状态卡片选部位打开动作库 / 从已记录动作卡片快捷加一组
+    if (btn.dataset.quickStartPart) {
+      document.getElementById('exSearchInput').value = '';
+      exPartFilter = btn.dataset.quickStartPart;
+      exSubGroupFilter = 'all';
+      selectedSetType = 'normal';
+      document.querySelectorAll('#setTypeSelector .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.settype === 'normal'));
+      renderExercisePickerFilters();
+      renderExerciseListInSheet();
+      setExPickerStage('browse');
+      openSheet('exercisePickerSheet');
+      return;
+    }
+
+    if (btn.dataset.quickLogEx) {
+      selectedSetType = 'normal';
+      document.querySelectorAll('#setTypeSelector .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.settype === 'normal'));
+      selectExerciseForLog(btn.dataset.quickLogEx);
+      setExPickerStage('log');
+      openSheet('exercisePickerSheet');
+      return;
+    }
+
     // 动作筛选与记组抽屉
     if (btn.dataset.part && btn.closest('#exPartBar')) {
       exPartFilter = btn.dataset.part;
-      document.querySelectorAll('#exPartBar .cat-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      exSubGroupFilter = 'all';
+      renderExercisePickerFilters();
+      renderExerciseListInSheet();
+      return;
+    }
+
+    if (btn.dataset.subgroup && btn.closest('#exSubGroupBar')) {
+      exSubGroupFilter = btn.dataset.subgroup;
+      renderExercisePickerFilters();
       renderExerciseListInSheet();
       return;
     }
 
     if (btn.dataset.part && btn.closest('#cePartSelector')) {
       customExPart = btn.dataset.part;
-      document.querySelectorAll('#cePartSelector .cat-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#cePartSelector .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.part === btn.dataset.part));
       return;
     }
 
     if (btn.dataset.selectEx) {
       selectExerciseForLog(btn.dataset.selectEx);
+      setExPickerStage('log');
       return;
     }
 
     if (btn.dataset.settype) {
       selectedSetType = btn.dataset.settype;
-      document.querySelectorAll('#setTypeSelector .cat-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#setTypeSelector .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.settype === btn.dataset.settype));
       return;
     }
 
@@ -1230,6 +1398,14 @@ function bindGlobalEvents() {
       const wInp = document.getElementById('inWoWeight');
       const cur = parseFloat(wInp.value) || 0;
       wInp.value = Math.max(0, Math.round((cur + Number(btn.dataset.deltaW)) * 10) / 10);
+      updateWoLivePreview();
+      return;
+    }
+
+    if (btn.dataset.deltaR) {
+      const rInp = document.getElementById('inWoReps');
+      const cur = parseInt(rInp.value, 10) || 1;
+      rInp.value = Math.max(1, cur + Number(btn.dataset.deltaR));
       updateWoLivePreview();
       return;
     }
@@ -1505,11 +1681,27 @@ function bindGlobalEvents() {
       case 'open-ex-picker':
         document.getElementById('exSearchInput').value = '';
         exPartFilter = 'all';
-        document.querySelectorAll('#exPartBar .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.part === 'all'));
+        exSubGroupFilter = 'all';
         selectedSetType = 'normal';
         document.querySelectorAll('#setTypeSelector .cat-chip').forEach((b) => b.classList.toggle('active', b.dataset.settype === 'normal'));
-        if (selectedExercise) selectExerciseForLog(selectedExercise.id);
+        renderExercisePickerFilters();
+        renderExerciseListInSheet();
+        setExPickerStage('browse');
         openSheet('exercisePickerSheet');
+        break;
+
+      case 'clear-ex-search': {
+        const inp = document.getElementById('exSearchInput');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        renderExerciseListInSheet();
+        break;
+      }
+
+      case 'back-to-ex-browse':
+        setExPickerStage('browse');
         break;
 
       case 'open-selected-ex-guide':
@@ -1530,17 +1722,20 @@ function bindGlobalEvents() {
           return;
         }
         const defaultMap = {
-          chest: { pri: ['chest'], sec: ['triceps'], arch: 'bench_flat' },
-          shoulder: { pri: ['delts_side'], sec: ['delts_front'], arch: 'lateral_raise' },
-          back: { pri: ['lats'], sec: ['biceps'], arch: 'seated_row' },
-          legs: { pri: ['quads'], sec: ['glutes'], arch: 'squat' },
-          arms_core: { pri: ['biceps'], sec: ['abs'], arch: 'bicep_curl' }
+          chest: { pri: ['chest'], sec: ['triceps'], arch: 'bench_flat', subPart: 'chest' },
+          shoulder: { pri: ['delts_side'], sec: ['delts_front'], arch: 'lateral_raise', subPart: 'shoulder' },
+          back: { pri: ['lats'], sec: ['biceps'], arch: 'seated_row', subPart: 'back' },
+          legs: { pri: ['quads'], sec: ['glutes'], arch: 'squat', subPart: 'legs' },
+          arms_core: { pri: ['biceps'], sec: ['abs'], arch: 'bicep_curl', subPart: 'arms' }
         };
         const m = defaultMap[customExPart] || defaultMap.chest;
         const newEx = {
           id: `cex_${Date.now()}`,
           name,
           part: customExPart,
+          subPart: m.subPart,
+          subGroup: 'custom',
+          subLabel: '自定义动作',
           defaultW: 20,
           defaultR: 10,
           equipment: '自定义器械',
@@ -1551,12 +1746,15 @@ function bindGlobalEvents() {
         appState.customExercises.unshift(newEx);
         persist();
         closeSheet('customExerciseSheet');
+        renderExercisePickerFilters();
         selectExerciseForLog(newEx.id);
+        setExPickerStage('log');
         toast('✓ 自定义动作已添加');
         break;
       }
 
-      case 'commit-workout': {
+      case 'commit-workout':
+      case 'commit-workout-continue': {
         if (!selectedExercise) return;
         const w = parseFloat(document.getElementById('inWoWeight').value);
         const r = parseInt(document.getElementById('inWoReps').value, 10);
@@ -1580,7 +1778,6 @@ function bindGlobalEvents() {
           });
         }
         persist();
-        closeSheet('exercisePickerSheet');
         renderWorkoutSplitView();
         if (appState.restConfig.autoStart && selectedSetType !== 'warmup') {
           restTimer.start(appState.restConfig.defaultSec || 90, selectedExercise.name, () =>
@@ -1588,6 +1785,11 @@ function bindGlobalEvents() {
           );
         }
         toast(`✓ 已记录 ${selectedExercise.name} (${s}组)`);
+        if (action === 'commit-workout-continue') {
+          setExPickerStage('browse');
+        } else {
+          closeSheet('exercisePickerSheet');
+        }
         break;
       }
 
@@ -1886,6 +2088,23 @@ function bindGlobalEvents() {
       e.target.value = '';
     }
   });
+  const scrollWrap = document.getElementById('mainScrollWrap');
+  const appShell = document.getElementById('appShell');
+  if (scrollWrap && appShell) {
+    scrollWrap.addEventListener('focusin', (e) => {
+      if (e.target.matches('input, textarea, select')) {
+        appShell.classList.add('keyboard-active');
+      }
+    });
+    scrollWrap.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || !scrollWrap.contains(active) || !active.matches('input, textarea, select')) {
+          appShell.classList.remove('keyboard-active');
+        }
+      }, 120);
+    });
+  }
 }
 
 function init() {
@@ -1900,6 +2119,8 @@ function init() {
   syncDateUI();
   switchMode(appState.mode, false);
   renderFoodLibraryTab();
+  renderExercisePickerFilters();
+  renderExerciseListInSheet();
   renderWorkoutSplitView();
   renderBenchTab();
   renderRoutinesTab();

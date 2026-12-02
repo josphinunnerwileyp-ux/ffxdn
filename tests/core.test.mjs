@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { BUILTIN_FOODS, MEAL_QUOTAS } from '../src/data/foods.js';
-import { BUILTIN_EXERCISES } from '../src/data/exercises.js';
+import { BUILTIN_EXERCISES, EXERCISE_UI_CATEGORIES } from '../src/data/exercises.js';
 import { getHdVideoUrl, getRepdbUrls } from '../src/components/ExerciseIllustration.js';
 import { MUSCLE_GROUPS, MUSCLE_SVG_REGIONS } from '../src/data/muscles.js';
 import { BENCH_WEEKS, BUILTIN_ROUTINES } from '../src/data/routines.js';
@@ -36,7 +36,27 @@ test('food library preserves all pinned items and meal modes', () => {
 });
 
 test('exercise library maps valid muscles, archetypes, and routines', () => {
-  assert.ok(BUILTIN_EXERCISES.length >= 58);
+  assert.ok(BUILTIN_EXERCISES.length >= 160, `Expected >=160 exercises, got ${BUILTIN_EXERCISES.length}`);
+  assert.equal(EXERCISE_UI_CATEGORIES.length, 7);
+
+  const legacy59Ids = [
+    'ex_bp_flat', 'ex_bp_close', 'ex_bp_inc', 'ex_db_flat', 'ex_db_inc',
+    'ex_mach_chest', 'ex_smith_inc', 'ex_pec_deck', 'ex_cable_fly', 'ex_dips_chest',
+    'ex_sh_db_press', 'ex_sh_bb_press', 'ex_sh_mach_press', 'ex_sh_smith_press',
+    'ex_sh_lat_raise', 'ex_sh_cable_lat', 'ex_sh_mach_lat', 'ex_sh_rev_fly',
+    'ex_sh_bent_fly', 'ex_sh_face_pull', 'ex_sh_front_raise',
+    'ex_bk_lat_wide', 'ex_bk_lat_close', 'ex_bk_pullup', 'ex_bk_bb_row',
+    'ex_bk_db_row', 'ex_bk_cable_row', 'ex_bk_chest_row', 'ex_bk_straight_arm',
+    'ex_bk_rack_pull', 'ex_bk_shrug', 'ex_bk_hyperext',
+    'ex_lg_squat', 'ex_lg_hack', 'ex_lg_press', 'ex_lg_rdl', 'ex_lg_deadlift',
+    'ex_lg_ext', 'ex_lg_curl_lying', 'ex_lg_curl_seated', 'ex_lg_bulgarian',
+    'ex_lg_hip_thrust', 'ex_lg_calf_stand', 'ex_lg_calf_seat',
+    'ex_arm_bb_curl', 'ex_arm_db_curl', 'ex_arm_inc_curl', 'ex_arm_preacher',
+    'ex_arm_hammer', 'ex_arm_cable_curl', 'ex_arm_pushdown', 'ex_arm_rope_down',
+    'ex_arm_skull', 'ex_arm_oh_ext',
+    'ex_core_leg_raise', 'ex_core_cable_crunch', 'ex_core_ab_wheel', 'ex_core_plank', 'ex_core_russian'
+  ];
+
   const exIds = new Set();
   for (const ex of BUILTIN_EXERCISES) {
     assert.ok(!exIds.has(ex.id), `Duplicate exercise id: ${ex.id}`);
@@ -57,6 +77,21 @@ test('exercise library maps valid muscles, archetypes, and routines', () => {
     }
   }
 
+  for (const oldId of legacy59Ids) {
+    assert.ok(exIds.has(oldId), `Missing backward-compatible exercise id: ${oldId}`);
+  }
+
+  // 验证用户点名的高频动作与俗称搜索可精确命中
+  const matchKeywords = (kw) =>
+    BUILTIN_EXERCISES.filter((ex) =>
+      [ex.name, ex.subLabel || '', ex.equipment || '', ...(ex.aliases || [])].join(' ').toLowerCase().includes(kw)
+    );
+  assert.ok(matchKeywords('y举').length >= 3, 'Missing Y-raise variations');
+  assert.ok(matchKeywords('坐姿哑铃推肩').length >= 1, 'Missing seated dumbbell shoulder press');
+  assert.ok(matchKeywords('绳索面拉').length >= 1, 'Missing cable face pull');
+  assert.ok(matchKeywords('蝴蝶机反向飞鸟').length >= 1, 'Missing reverse pec deck');
+
+  assert.equal(BUILTIN_ROUTINES.length, 8);
   for (const rt of BUILTIN_ROUTINES) {
     for (const it of rt.items) {
       assert.ok(exIds.has(it.exId), `Routine ${rt.id} references missing exercise ${it.exId}`);

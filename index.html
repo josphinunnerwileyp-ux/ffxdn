@@ -13,6 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
 </head>
 <body>
+  <div class="app-shell" id="appShell">
 
   <!-- 顶部导航栏 -->
   <header class="app-header">
@@ -45,7 +46,8 @@
     </div>
   </header>
 
-  <main class="main-wrap">
+  <main class="main-wrap" id="mainScrollWrap">
+    <div class="main-inner">
 
     <!-- iOS 添加到主屏幕引导条 -->
     <div class="pwa-banner" id="pwaInstallBanner">
@@ -171,36 +173,39 @@
 
       <!-- 子视图 A：全分化训练记录 -->
       <div id="subView-split" style="display:flex;flex-direction:column;gap:12px;">
-        <section class="card">
-          <div class="dash-top">
+        <section class="card wo-hero-card">
+          <div class="dash-top" style="margin-bottom:10px;">
             <div>
-              <span class="sec-title">当日训练容量统计</span>
-              <span style="display:block;font-size:11px;color:var(--text-muted);" id="woDateSubLabel">当前记录日期</span>
+              <span class="sec-title">今日训练总览</span>
+              <span style="display:block;font-size:11px;color:var(--primary-bright);font-weight:700;margin-top:2px;" id="woDateSubLabel">当前记录日期</span>
             </div>
-            <button class="btn-pill-primary" data-action="open-ex-picker">+ 选动作记一组</button>
+            <button class="btn-pill-primary" data-action="open-ex-picker">+ 添加动作</button>
           </div>
 
           <div class="wo-summary-grid">
             <div class="wo-stat-box">
               <div class="wo-stat-val" id="woTotalVolume">0</div>
-              <div class="wo-stat-lbl">有效吨位 (kg)</div>
+              <div class="wo-stat-lbl">有效容量 (kg)</div>
             </div>
             <div class="wo-stat-box">
               <div class="wo-stat-val" id="woTotalSets">0</div>
-              <div class="wo-stat-lbl">正式总组数</div>
+              <div class="wo-stat-lbl">正式组数</div>
             </div>
             <div class="wo-stat-box">
-              <div class="wo-stat-val" id="woPartDist" style="font-size:12.5px;line-height:1.5;">未开练</div>
-              <div class="wo-stat-lbl">训练部位分布</div>
+              <div class="wo-stat-val" id="woTotalExercises">0</div>
+              <div class="wo-stat-lbl">训练动作</div>
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-color);">
+          <div class="wo-part-pills" id="woPartDistRow" style="display:none;"></div>
+
+          <div class="wo-toolbar-row">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn-pill-soft" data-action="open-copy-prev">📋 复制上次</button>
+              <button class="btn-pill-soft" data-subtab="routines">📦 套用模板</button>
               <button class="btn-pill-soft" data-action="open-rest-settings">⏱️ 计时设置</button>
             </div>
-            <button class="btn-pill-soft" style="color:var(--danger);border-color:rgba(244,63,94,0.3);background:var(--danger-bg);" data-action="clear-workout">清空当日</button>
+            <button class="btn-pill-soft" id="btnClearWorkout" style="display:none;color:var(--danger);border-color:rgba(244,63,94,0.3);background:var(--danger-bg);" data-action="clear-workout">清空当日</button>
           </div>
         </section>
 
@@ -307,6 +312,7 @@
       </section>
     </div>
 
+    </div>
   </main>
 
   <!-- ==================== 悬浮组间休息倒计时条 ==================== -->
@@ -333,6 +339,7 @@
       </button>
     </div>
   </nav>
+  </div>
 
   <!-- ==================== 抽屉 1：选择食物份数/克数记入餐次 ==================== -->
   <div class="sheet-mask" id="portionSheet">
@@ -439,83 +446,106 @@
     </div>
   </div>
 
-  <!-- ==================== 抽屉 3：选择动作并录入组数与重量 ==================== -->
+  <!-- ==================== 抽屉 3：两步式全屏动感动作库与记组 ==================== -->
   <div class="sheet-mask" id="exercisePickerSheet">
-    <div class="sheet-panel">
-      <div class="sheet-head">
-        <div>
-          <h3 style="font-size:16px;font-weight:800;">💪 选择健身动作并记组</h3>
-          <p style="font-size:11.5px;color:var(--text-muted);">60+ 常见动作均配动态示意图，支持热身/正式/力竭/递减组</p>
+    <div class="sheet-panel ex-picker-panel">
+      <!-- 阶段 1：分类/肌束筛选与全高浏览 -->
+      <div id="exBrowseStage" class="ex-browse-stage">
+        <div class="sheet-head">
+          <div>
+            <h3 style="font-size:16px;font-weight:800;">💪 动作库与记组</h3>
+            <p style="font-size:11.5px;color:var(--primary-bright);font-weight:700;" id="exTotalCountSub">160+ 款商用器械与自由重量动作</p>
+          </div>
+          <button data-close-sheet="exercisePickerSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
         </div>
-        <button data-close-sheet="exercisePickerSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+
+        <div class="ex-picker-controls">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="ex-search-wrap">
+              <input type="text" class="input-ctrl" id="exSearchInput" placeholder="搜动作/俗称/肌束：Y举、坐姿推肩、面拉、反飞..." />
+              <button class="ex-search-clear" id="btnClearExSearch" data-action="clear-ex-search" style="display:none;" aria-label="清空搜索">✕</button>
+            </div>
+            <button class="btn-pill-soft" style="min-height:44px;border-radius:13px;flex-shrink:0;" data-action="open-custom-ex">+ 自定义</button>
+          </div>
+
+          <div class="cat-bar" id="exPartBar" style="margin-bottom:0;"></div>
+          <div class="cat-bar sub-cat-bar" id="exSubGroupBar" style="display:none;margin-bottom:0;"></div>
+        </div>
+
+        <div id="exSheetList" class="ex-sheet-list"></div>
       </div>
 
-      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
-        <div style="display:flex;gap:8px;">
-          <input type="text" class="input-ctrl" id="exSearchInput" placeholder="搜动作：侧平举、高位下拉、深蹲、卧推..." />
-          <button class="btn-pill-soft" style="min-height:44px;border-radius:13px;flex-shrink:0;" data-action="open-custom-ex">+ 自定义</button>
+      <!-- 阶段 2：沉浸式组数与重量录入 -->
+      <div id="exLogStage" class="ex-log-stage" style="display:none;">
+        <div class="sheet-head">
+          <button class="btn-pill-soft" style="min-height:34px;padding:0 12px;" data-action="back-to-ex-browse">← 换动作</button>
+          <h3 style="font-size:15.5px;font-weight:800;">录入训练组</h3>
+          <button data-close-sheet="exercisePickerSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
         </div>
 
-        <div class="cat-bar" id="exPartBar" style="margin-bottom:0;">
-          <button class="cat-chip active" data-part="all">全部部位</button>
-          <button class="cat-chip" data-part="chest">胸部</button>
-          <button class="cat-chip" data-part="shoulder">肩部</button>
-          <button class="cat-chip" data-part="back">背部</button>
-          <button class="cat-chip" data-part="legs">腿部</button>
-          <button class="cat-chip" data-part="arms_core">手臂/核心</button>
-        </div>
-
-        <div id="exSheetList" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;"></div>
-
-        <div id="exLoggerBox" style="background:var(--bg-elevated);border:1px solid var(--primary-border);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:14.5px;font-weight:900;color:#fff;" id="selExName">哑铃侧平举</div>
-              <div style="font-size:11px;color:var(--primary-bright);margin-top:2px;" id="selExHistoryHint">历史参考：暂无记录</div>
+        <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="exLoggerBox" style="background:var(--bg-elevated);border:1px solid var(--primary-border);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="selExThumb" src="" alt="" class="ex-thumb-lg" data-action="open-selected-ex-guide" style="display:none;" />
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="font-size:15px;font-weight:900;color:#fff;" id="selExName">哑铃侧平举</div>
+                  <span class="part-badge" id="selExPartTag">肩部</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="selExSubMeta">中束侧平举 · 哑铃</div>
+                <div style="font-size:11px;color:var(--primary-bright);margin-top:3px;font-weight:700;" id="selExHistoryHint">历史参考：暂无记录</div>
+              </div>
+              <button class="btn-guide-badge" style="flex-shrink:0;" data-action="open-selected-ex-guide">🎬 示范</button>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button class="btn-guide-badge" data-action="open-selected-ex-guide">🖼️ 看动作图解</button>
-              <span class="part-badge" id="selExPartTag">肩部</span>
+
+            <!-- 组类型选择 -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;" id="setTypeSelector">
+              <button class="cat-chip active" style="min-height:32px;padding:0 4px;font-size:11.5px;" data-settype="normal">正式组</button>
+              <button class="cat-chip" style="min-height:32px;padding:0 4px;font-size:11.5px;" data-settype="warmup">W 热身</button>
+              <button class="cat-chip" style="min-height:32px;padding:0 4px;font-size:11.5px;" data-settype="failure">F 力竭</button>
+              <button class="cat-chip" style="min-height:32px;padding:0 4px;font-size:11.5px;" data-settype="drop">D 递减</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="stepper-box">
+                <label class="stepper-label">重量 (kg)</label>
+                <div class="stepper-row">
+                  <button class="stepper-btn" data-delta-w="-2.5">-2.5</button>
+                  <input type="number" step="any" min="0" class="input-ctrl stepper-input" id="inWoWeight" value="10" />
+                  <button class="stepper-btn" data-delta-w="2.5">+2.5</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <label class="stepper-label">每组次数</label>
+                <div class="stepper-row">
+                  <button class="stepper-btn" data-delta-r="-1">-1</button>
+                  <input type="number" step="1" min="1" class="input-ctrl stepper-input" id="inWoReps" value="12" />
+                  <button class="stepper-btn" data-delta-r="1">+1</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--primary-bright);">添加组数</span>
+                <input type="number" step="1" min="1" max="12" class="input-ctrl" id="inWoSets" value="1" style="width:56px;min-height:34px;text-align:center;font-weight:900;background:var(--bg-card);border-color:var(--primary);" />
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="cat-chip" style="min-height:32px;padding:0 10px;font-size:11.5px;" data-quick-sets="1">+1组</button>
+                <button class="cat-chip" style="min-height:32px;padding:0 10px;font-size:11.5px;" data-quick-sets="3">批量+3</button>
+                <button class="cat-chip" style="min-height:32px;padding:0 10px;font-size:11.5px;" data-quick-sets="4">批量+4</button>
+                <button class="cat-chip" style="min-height:32px;padding:0 10px;font-size:11.5px;" data-quick-sets="5">批量+5</button>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-sub);padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);">
+              <span>本次新增容量：<strong id="woLiveCap" style="color:var(--primary-bright);font-size:15px;">120</strong> kg</span>
+              <span style="font-size:11.5px;color:var(--text-muted);" id="woE1rmPreview">估算1RM：14.0 kg</span>
             </div>
           </div>
 
-          <!-- 组类型选择 -->
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;" id="setTypeSelector">
-            <button class="cat-chip active" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="normal">正式组</button>
-            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="warmup">W 热身</button>
-            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="failure">F 力竭</button>
-            <button class="cat-chip" style="min-height:30px;padding:0 4px;font-size:11.5px;" data-settype="drop">D 递减</button>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-            <div>
-              <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">重量 (kg)</label>
-              <input type="number" step="any" min="0" class="input-ctrl" id="inWoWeight" value="10" style="text-align:center;font-weight:900;background:var(--bg-card);" />
-            </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">每组次数</label>
-              <input type="number" step="1" min="1" class="input-ctrl" id="inWoReps" value="12" style="text-align:center;font-weight:900;background:var(--bg-card);" />
-            </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:700;color:var(--primary-bright);display:block;margin-bottom:4px;">添加组数</label>
-              <input type="number" step="1" min="1" max="12" class="input-ctrl" id="inWoSets" value="1" style="text-align:center;font-weight:900;background:var(--bg-card);border-color:var(--primary);" />
-            </div>
-          </div>
-
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="1">单组 (+1)</button>
-            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="3">批量 +3组</button>
-            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-quick-sets="4">批量 +4组</button>
-            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-delta-w="2.5">+2.5kg</button>
-            <button class="cat-chip" style="min-height:30px;font-size:11.5px;" data-delta-w="-2.5">-2.5kg</button>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-sub);">
-            <span>本次新增容量：<strong id="woLiveCap" style="color:var(--primary-bright);">120</strong> kg</span>
-            <span style="font-size:11px;color:var(--text-muted);" id="woE1rmPreview">估算1RM：14.0 kg</span>
-          </div>
-
-          <button class="btn-full-primary" data-action="commit-workout">✓ 记录该组并开始休息计时</button>
+          <button class="btn-full-primary" data-action="commit-workout">✓ 确认记入并启动休息计时</button>
+          <button class="btn-pill-soft" style="width:100%;min-height:44px;border-radius:14px;justify-content:center;font-size:13.5px;" data-action="commit-workout-continue">✓ 记入并继续选下一个动作</button>
         </div>
       </div>
     </div>

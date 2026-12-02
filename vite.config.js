@@ -37,8 +37,22 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,webmanifest}'],
         runtimeCaching: [
+          {
+            urlPattern: /\/repdb\/.*\.webp$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fxdn-local-repdb-webp',
+              expiration: {
+                maxEntries: 450,
+                maxAgeSeconds: 60 * 60 * 24 * 90
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
           {
             urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/namnq\/workout-free-videos@main\/media\/video\/.*\.mp4$/i,
             handler: 'CacheFirst',
