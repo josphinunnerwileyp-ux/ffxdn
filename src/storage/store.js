@@ -30,6 +30,13 @@ export function createDefaultState() {
       startWeight: 75.0,
       targetWeight: 68.0
     },
+    bodyProfile: {
+      sex: 'male',
+      heightCm: 175,
+      age: 26,
+      baseNeatKcal: 260
+    },
+    healthLogs: {},
     userRoutines: [],
     restConfig: {
       defaultSec: 90,
@@ -68,6 +75,11 @@ export function normalizeState(raw) {
       ...base.bodyGoal,
       ...(raw.bodyGoal && typeof raw.bodyGoal === 'object' ? raw.bodyGoal : {})
     },
+    bodyProfile: {
+      ...base.bodyProfile,
+      ...(raw.bodyProfile && typeof raw.bodyProfile === 'object' ? raw.bodyProfile : {})
+    },
+    healthLogs: raw.healthLogs && typeof raw.healthLogs === 'object' ? raw.healthLogs : {},
     restConfig: {
       ...base.restConfig,
       ...(raw.restConfig && typeof raw.restConfig === 'object' ? raw.restConfig : {})

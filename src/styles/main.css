@@ -1818,3 +1818,144 @@ select {
   min-width: 0;
   padding: 0 4px;
 }
+
+/* ==================== 13. 苹果健康消耗与真实热量缺口面板 ==================== */
+.energy-balance-box {
+  margin-top: 12px;
+  margin-bottom: 10px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, rgba(56, 189, 248, 0.08) 0%, rgba(13, 17, 23, 0.72) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.eb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.eb-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--blue);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.eb-badge.synced {
+  background: var(--primary-tint);
+  color: var(--primary-bright);
+  border-color: var(--primary-border);
+}
+
+.eb-steps-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.eb-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.eb-btn-sync {
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-bright);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.eb-btn-edit {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.eb-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.eb-metric-item {
+  min-width: 0;
+  background: rgba(22, 27, 34, 0.86);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eb-metric-lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.eb-metric-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.eb-metric-val small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.eb-metric-sub {
+  font-size: 9.5px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hk-sub-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.hk-code-box {
+  background: #090d14;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #a7f3d0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

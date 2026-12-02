@@ -115,6 +115,38 @@
           </div>
         </div>
 
+        <!-- 🔥 今日消耗与真实热量缺口（固定饮食预算 · 不膨胀） -->
+        <div class="energy-balance-box">
+          <div class="eb-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+              <span class="eb-badge" id="ebSourceBadge">⚡ 智能估算</span>
+              <span class="eb-steps-pill" id="ebStepsBadge" style="display:none;">👣 0 步</span>
+            </div>
+            <div class="eb-actions">
+              <button class="eb-btn-sync" data-action="paste-sync-health">🍎 一键同步健康</button>
+              <button class="eb-btn-edit" data-action="open-health-sheet">手填 / 配指令</button>
+            </div>
+          </div>
+
+          <div class="eb-metrics-grid">
+            <div class="eb-metric-item">
+              <span class="eb-metric-lbl">今日总消耗</span>
+              <div class="eb-metric-val"><strong id="ebTotalBurn">1979</strong><small> kcal</small></div>
+              <span class="eb-metric-sub" id="ebBurnDetail">活动 260 + 静息 1719</span>
+            </div>
+            <div class="eb-metric-item">
+              <span class="eb-metric-lbl">饮食已摄入</span>
+              <div class="eb-metric-val"><strong id="ebIntake">0</strong><small> kcal</small></div>
+              <span class="eb-metric-sub" id="ebBudgetHint">固定预算 2100</span>
+            </div>
+            <div class="eb-metric-item">
+              <span class="eb-metric-lbl">真实热量缺口</span>
+              <div class="eb-metric-val"><strong id="ebDeficitVal" style="color:var(--primary-bright);">+121</strong><small> kcal</small></div>
+              <span class="eb-metric-sub" id="ebDeficitSub">按预算吃满算</span>
+            </div>
+          </div>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;gap:8px;flex-wrap:wrap;">
           <span style="font-size:12px;font-weight:700;color:var(--text-sub);">选择今日训练模式：</span>
           <button class="btn-pill-soft" data-action="apply-full-day">✨ 一键套用全天推荐食谱</button>
@@ -762,6 +794,119 @@
             <input type="file" accept=".json,application/json" id="backupFileInput" style="display:none;" />
           </label>
           <button class="btn-pill-soft" style="flex:1;min-height:42px;border-radius:12px;justify-content:center;background:var(--primary);color:#052e22;" data-action="import-backup-text">文本恢复</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 抽屉 11：苹果健康热量同步与快捷指令设置 ==================== -->
+  <div class="sheet-mask" id="appleHealthSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">🍎 苹果健康消耗同步（固定预算防多吃）</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">同步活动与静息能量算真实热量缺口，绝不膨胀今日饮食额度</p>
+        </div>
+        <button data-close-sheet="appleHealthSheet" style="min-height:34px;width:34px;border-radius:50%;background:var(--bg-elevated);color:var(--text-sub);font-weight:800;">✕</button>
+      </div>
+
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="hk-sub-switcher">
+          <button class="sub-tab-btn active" id="hkTab-input" data-hktab="input">⚡ 同步与手填校准</button>
+          <button class="sub-tab-btn" id="hkTab-guide" data-hktab="guide">📱 快捷指令 1 分钟教程</button>
+        </div>
+
+        <!-- 子面板 A：同步与手填 -->
+        <div id="hkPanel-input" style="display:flex;flex-direction:column;gap:11px;">
+          <button class="btn-full-primary" data-action="paste-sync-health">📋 读取剪贴板同步苹果健康</button>
+
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" class="input-ctrl" id="inHkPasteRaw" style="font-size:12.5px !important;" placeholder="或长按粘贴快捷指令数据 / 活动千卡数字..." />
+            <button class="btn-pill-soft" style="min-height:44px;border-radius:12px;flex-shrink:0;" data-action="parse-hk-raw">识别填入</button>
+          </div>
+
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--primary-bright);display:block;margin-bottom:4px;">活动能量 / Apple Watch 红环 (kcal) *</label>
+              <input type="number" step="1" min="0" class="input-ctrl" id="inHkActive" style="background:var(--bg-card);font-weight:900;" placeholder="例如：520" />
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button class="cat-chip" style="min-height:28px;font-size:11px;padding:0 10px;" data-hk-active="350">350 kcal</button>
+                <button class="cat-chip" style="min-height:28px;font-size:11px;padding:0 10px;" data-hk-active="500">500 kcal</button>
+                <button class="cat-chip" style="min-height:28px;font-size:11px;padding:0 10px;" data-hk-active="650">650 kcal</button>
+                <button class="cat-chip" style="min-height:28px;font-size:11px;padding:0 10px;" data-hk-active="800">800 kcal</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">静息能量 / BMR (kcal)</label>
+                <input type="number" step="1" min="500" class="input-ctrl" id="inHkResting" style="background:var(--bg-card);" placeholder="自动估算" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:700;color:var(--text-sub);display:block;margin-bottom:4px;">今日步数 (选填)</label>
+                <input type="number" step="100" min="0" class="input-ctrl" id="inHkSteps" style="background:var(--bg-card);" placeholder="如 8500" />
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;">
+            <div style="font-size:11.5px;font-weight:800;color:var(--text-sub);margin-bottom:6px;">⚙️ 未同步时静息代谢 (BMR) 个人参数</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:10.5px;color:var(--text-muted);display:block;margin-bottom:2px;">身高 (cm)</label>
+                <input type="number" id="inProfHeight" class="input-ctrl" style="min-height:36px;padding:0 8px;background:var(--bg-card);" value="175" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;color:var(--text-muted);display:block;margin-bottom:2px;">年龄</label>
+                <input type="number" id="inProfAge" class="input-ctrl" style="min-height:36px;padding:0 8px;background:var(--bg-card);" value="26" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;color:var(--text-muted);display:block;margin-bottom:2px;">性别</label>
+                <select id="inProfSex" class="input-ctrl" style="min-height:36px;padding:0 8px;background:var(--bg-card);">
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button class="btn-pill-soft" style="flex:1;min-height:46px;border-radius:14px;justify-content:center;" data-action="clear-health-day">恢复智能估算</button>
+            <button class="btn-full-primary" style="flex:1.6;" data-action="save-health-manual">✓ 保存今日消耗</button>
+          </div>
+        </div>
+
+        <!-- 子面板 B：1分钟捷径教程 -->
+        <div id="hkPanel-guide" style="display:none;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.55;">
+          <div style="background:var(--primary-tint);border:1px solid var(--primary-border);border-radius:14px;padding:12px;">
+            <strong style="color:var(--primary-bright);">📱 苹果原生「快捷指令」4 步免费直连「健康」</strong>
+            <p style="margin-top:6px;color:var(--text-sub);">
+              因为 iOS 禁止网页直接偷读苹果健康，我们用苹果官方自带的「快捷指令」做安全桥梁（一次配置，天天 1 秒同步）：<br/>
+              <strong style="color:#fff;">1.</strong> 打开 iPhone <strong style="color:#fff;">「快捷指令」App</strong> → 右上角 <strong style="color:#fff;">+</strong> 新建，命名为 <strong style="color:#fff;">同步运动消耗</strong>。<br/>
+              <strong style="color:#fff;">2.</strong> 搜索添加 3 个「健康」动作：<br/>
+              &nbsp;&nbsp;① 查找「活动能量」样本（开始日期：今天，统计求和）；<br/>
+              &nbsp;&nbsp;② 查找「静息能量」样本（开始日期：今天，统计求和）；<br/>
+              &nbsp;&nbsp;③ 查找「步数」样本（开始日期：今天，统计求和）。<br/>
+              <strong style="color:#fff;">3.</strong> 添加 <strong style="color:#fff;">「文本」</strong> 动作，粘贴下面模板并把 3 个变量依次点进引号内；再接一个 <strong style="color:#fff;">「拷贝到剪贴板」</strong>。<br/>
+              <strong style="color:#fff;">4.</strong> 💡 <strong style="color:var(--amber);">爽滑技巧</strong>：在「iPhone 设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下」绑定这个指令！以后敲两下手机背面，回本 App 点「🍎 一键同步健康」秒级导入！
+            </p>
+          </div>
+
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+              <strong style="font-size:12px;color:#fff;">剪贴板文本模板（保留引号防千位逗号出错）</strong>
+              <button class="btn-copy-set" data-action="copy-shortcut-template">📋 复制模板</button>
+            </div>
+            <pre class="hk-code-box">{"fxdn_health":1,"active":"[活动能量]","resting":"[静息能量]","steps":"[步数]"}</pre>
+          </div>
+
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:14px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+              <strong style="font-size:12px;color:#fff;">进阶可选：运行后自动打开 Safari 并导入 URL</strong>
+              <button class="btn-copy-set" data-action="copy-shortcut-url">📋 复制链接</button>
+            </div>
+            <pre class="hk-code-box">https://josphinunnerwileyp-ux.github.io/ffxdn/?hk_active=[活动]&amp;hk_resting=[静息]&amp;hk_steps=[步数]</pre>
+          </div>
         </div>
       </div>
     </div>

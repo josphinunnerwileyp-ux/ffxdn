@@ -12,10 +12,13 @@ import { loadInitialStateSync, normalizeState, STORE_KEY_V4, LEGACY_STORE_KEY_V3
 import {
   compute7DayCalorieSeries,
   computeBodyweightSeries,
+  computeDailyEnergyBalance,
   computeEpley1RM,
   computeExerciseProgression,
   computeMuscleStats,
-  detectPRSetIds
+  detectPRSetIds,
+  estimateBMR,
+  parseAppleHealthPayload
 } from '../src/lib/analytics.js';
 import { calcRemainingSeconds, formatMMSS } from '../src/lib/rest-timer.js';
 
@@ -196,4 +199,92 @@ test('bodyweight 7-day moving average, 7-day calories, and wall-clock rest timer
 
   const norm = normalizeState(null);
   assert.equal(norm.version, 4);
+  assert.deepEqual(norm.healthLogs, {});
+  assert.equal(norm.bodyProfile.heightCm, 175);
+});
+
+test('apple health parser and fixed-budget daily energy balance work accurately', () => {
+  const fromJson = parseAppleHealthPayload(
+    '{"fxdn_health":1,"active":"542.8 千卡","resting":"1,725.4","steps":"9,120"}',
+    '2026-12-02'
+  );
+  assert.equal(fromJson.activeKcal, 543);
+  assert.equal(fromJson.restingKcal, 1725);
+  assert.equal(fromJson.steps, 9120);
+  assert.equal(fromJson.date, '2026-12-02');
+
+  const fromUrl = parseAppleHealthPayload(
+    'https://josphinunnerwileyp-ux.github.io/ffxdn/?hk_active=480&hk_resting=1700&hk_steps=6500',
+    '2026-12-02'
+  );
+  assert.equal(fromUrl.activeKcal, 480);
+  assert.equal(fromUrl.restingKcal, 1700);
+  assert.equal(fromUrl.steps, 6500);
+
+  const fromNum = parseAppleHealthPayload('520', '2026-12-02');
+  assert.equal(fromNum.activeKcal, 520);
+
+  assert.equal(estimateBMR(75, { heightCm: 175, age: 26, sex: 'male' }), 1719);
+
+  const baseRestDay = computeDailyEnergyBalance({
+    date: '2026-12-02',
+    logs: {},
+    workoutLogs: {},
+    bodyweightLogs: { '2026-12-02': 75 },
+    healthLogs: {},
+    bodyGoal: { startWeight: 75 },
+    bodyProfile: { heightCm: 175, age: 26, sex: 'male', baseNeatKcal: 260 },
+    targetIntakeKcal: 2100
+  });
+  assert.equal(baseRestDay.isSynced, false);
+
+  const withWorkout = computeDailyEnergyBalance({
+    date: '2026-12-02',
+    logs: { '2026-12-02': { breakfast: [{ kcal: 1900 }], lunch: [], pre: [], post: [], dinner: [] } },
+    workoutLogs: {
+      '2026-12-02': [
+        { exId: 'ex_lg_squat', part: 'legs', weight: 80, reps: 8, setType: 'normal' },
+        { exId: 'ex_lg_squat', part: 'legs', weight: 80, reps: 8, setType: 'normal' },
+        { exId: 'ex_bp_flat', part: 'chest', weight: 50, reps: 8, setType: 'normal' }
+      ]
+    },
+    bodyweightLogs: { '2026-12-02': 75 },
+    healthLogs: {},
+    bodyGoal: { startWeight: 75 },
+    bodyProfile: { heightCm: 175, age: 26, sex: 'male', baseNeatKcal: 260 },
+    targetIntakeKcal: 2100
+  });
+  assert.ok(withWorkout.workoutEstKcal > 0);
+  assert.ok(withWorkout.totalBurnKcal > baseRestDay.totalBurnKcal);
+
+  const synced = computeDailyEnergyBalance({
+    date: '2026-12-02',
+    logs: { '2026-12-02': { breakfast: [{ kcal: 1900 }], lunch: [], pre: [], post: [], dinner: [] } },
+    workoutLogs: {},
+    bodyweightLogs: { '2026-12-02': 75 },
+    healthLogs: {
+      '2026-12-02': { activeKcal: 600, restingKcal: 1720, steps: 9120, source: 'apple_shortcut' }
+    },
+    bodyGoal: { startWeight: 75 },
+    bodyProfile: { heightCm: 175, age: 26, sex: 'male', baseNeatKcal: 260 },
+    targetIntakeKcal: 2100
+  });
+  assert.equal(synced.isSynced, true);
+  assert.equal(synced.totalBurnKcal, 2320);
+  assert.equal(synced.deficitKcal, 420);
+  assert.equal(synced.projectedDeficitAtBudget, 220);
+
+  const enrichedSeries = compute7DayCalorieSeries(
+    { '2026-12-02': { breakfast: [{ kcal: 1900, pro: 140 }], lunch: [], pre: [], post: [], dinner: [] } },
+    '2026-12-02',
+    {
+      workoutLogs: {},
+      bodyweightLogs: { '2026-12-02': 75 },
+      healthLogs: { '2026-12-02': { activeKcal: 600, restingKcal: 1720, steps: 9120, source: 'apple_shortcut' } },
+      bodyGoal: { startWeight: 75 },
+      bodyProfile: { heightCm: 175, age: 26, sex: 'male', baseNeatKcal: 260 }
+    }
+  );
+  assert.equal(enrichedSeries[6].burnKcal, 2320);
+  assert.equal(enrichedSeries[6].deficitKcal, 420);
 });

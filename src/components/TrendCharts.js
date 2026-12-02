@@ -142,13 +142,18 @@ export function renderStrengthChartSVG(points, isBench = false) {
 
 export function render7DayCalorieSVG(series, targetKcal = 2100) {
   const W = 320;
-  const H = 140;
+  const H = 148;
   const padL = 34;
   const padR = 10;
   const padT = 16;
   const padB = 24;
 
-  const maxKcal = Math.max(targetKcal * 1.15, ...series.map((d) => d.kcal), 2200);
+  const hasBurn = series.some((d) => Number(d.burnKcal) > 0);
+  const maxKcal = Math.max(
+    targetKcal * 1.15,
+    ...series.map((d) => Math.max(Number(d.kcal) || 0, Number(d.burnKcal) || 0)),
+    2200
+  );
   const plotW = W - padL - padR;
   const barSlot = plotW / series.length;
   const barW = Math.min(22, barSlot * 0.56);
@@ -170,12 +175,53 @@ export function render7DayCalorieSVG(series, targetKcal = 2100) {
     })
     .join('');
 
+  let burnOverlay = '';
+  let summaryStrip = '';
+  if (hasBurn) {
+    const pts = series
+      .map((d, i) => {
+        const cx = padL + i * barSlot + barSlot / 2;
+        const cy = yFn(Number(d.burnKcal) || 0);
+        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+      })
+      .join(' ');
+    const dots = series
+      .map((d, i) => {
+        const cx = padL + i * barSlot + barSlot / 2;
+        const cy = yFn(Number(d.burnKcal) || 0);
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.8" fill="${d.isSynced ? '#38bdf8' : '#7dd3fc'}" stroke="#0d1117" stroke-width="1"/>`;
+      })
+      .join('');
+    burnOverlay = `
+      <polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2" stroke-linecap="round"/>
+      ${dots}
+    `;
+
+    const loggedDays = series.filter((d) => d.kcal > 0);
+    const totalDeficit = loggedDays.reduce((sum, d) => sum + (Number(d.deficitKcal) || 0), 0);
+    const avgBurn = Math.round(series.reduce((sum, d) => sum + (Number(d.burnKcal) || 0), 0) / series.length);
+    const deficitSign = totalDeficit >= 0 ? '累计净缺口' : '累计净盈余';
+    summaryStrip = `
+      <div class="chart-legend" style="justify-content:space-between;margin-top:6px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <span><i style="background:#00e676"></i>实际摄入</span>
+          <span><i style="background:#38bdf8"></i>日均总消耗 ${avgBurn} kcal</span>
+        </div>
+        <span style="color:${totalDeficit >= 0 ? 'var(--primary-bright)' : 'var(--danger)'};font-weight:800;">
+          ${loggedDays.length ? `已记${loggedDays.length}天 ${deficitSign} ${Math.abs(Math.round(totalDeficit))} kcal` : '记录饮食后统计净缺口'}
+        </span>
+      </div>
+    `;
+  }
+
   return `
-    <svg viewBox="0 0 ${W} ${H}" class="trend-svg" role="img" aria-label="近7天热量摄入柱状图">
+    <svg viewBox="0 0 ${W} ${H}" class="trend-svg" role="img" aria-label="近7天热量摄入与消耗对比图">
       <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3"/>
       <text x="${padL - 4}" y="${(targetY + 3).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="8.5">${targetKcal}</text>
       <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(255,255,255,0.08)"/>
       ${bars}
+      ${burnOverlay}
     </svg>
+    ${summaryStrip}
   `;
 }

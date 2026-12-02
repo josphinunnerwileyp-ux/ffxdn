@@ -17,11 +17,14 @@ import {
 import {
   compute7DayCalorieSeries,
   computeBodyweightSeries,
+  computeDailyEnergyBalance,
   computeEpley1RM,
   computeExerciseProgression,
   computeMuscleStats,
   detectPRSetIds,
-  getPreviousBestForExercise
+  estimateBMR,
+  getPreviousBestForExercise,
+  parseAppleHealthPayload
 } from './lib/analytics.js';
 import { restTimer } from './lib/rest-timer.js';
 import { buildBackupPayload, downloadOrShareBackupFile, parseAndRestoreBackup } from './lib/backup.js';
@@ -302,6 +305,59 @@ function renderDietDashboard() {
   const fatBar = document.getElementById('fatBar');
   fatBar.style.width = `${Math.min((fat / Math.max(t.fat, 1)) * 100, 100)}%`;
   fatBar.style.background = fat > t.fat ? '#f43f5e' : '#38bdf8';
+
+  const eb = computeDailyEnergyBalance({
+    date: appState.date,
+    logs: appState.logs,
+    workoutLogs: appState.workoutLogs,
+    bodyweightLogs: appState.bodyweightLogs,
+    healthLogs: appState.healthLogs,
+    bodyGoal: appState.bodyGoal,
+    bodyProfile: appState.bodyProfile,
+    targetIntakeKcal: t.kcal
+  });
+
+  const sourceBadge = document.getElementById('ebSourceBadge');
+  const stepsBadge = document.getElementById('ebStepsBadge');
+  const totalBurnEl = document.getElementById('ebTotalBurn');
+  const burnDetailEl = document.getElementById('ebBurnDetail');
+  const intakeEl = document.getElementById('ebIntake');
+  const budgetHintEl = document.getElementById('ebBudgetHint');
+  const deficitValEl = document.getElementById('ebDeficitVal');
+  const deficitSubEl = document.getElementById('ebDeficitSub');
+
+  if (sourceBadge) {
+    sourceBadge.textContent = eb.isSynced
+      ? eb.source === 'manual'
+        ? '📝 手动校准'
+        : '🍎 苹果健康'
+      : '⚡ 智能估算';
+    sourceBadge.classList.toggle('synced', eb.isSynced);
+  }
+  if (stepsBadge) {
+    if (eb.steps !== null && eb.steps > 0) {
+      stepsBadge.style.display = 'inline-block';
+      stepsBadge.textContent = `👣 ${eb.steps} 步`;
+    } else {
+      stepsBadge.style.display = 'none';
+    }
+  }
+  if (totalBurnEl) totalBurnEl.textContent = eb.totalBurnKcal;
+  if (burnDetailEl) burnDetailEl.textContent = `活动 ${eb.activeKcal} + 静息 ${eb.restingKcal}`;
+  if (intakeEl) intakeEl.textContent = eb.intakeKcal;
+  if (budgetHintEl) budgetHintEl.textContent = `固定预算 ${t.kcal}`;
+  if (deficitValEl && deficitSubEl) {
+    const projStr = `${eb.projectedDeficitAtBudget >= 0 ? '-' : '+'}${Math.abs(eb.projectedDeficitAtBudget)}`;
+    if (eb.intakeKcal === 0) {
+      deficitValEl.textContent = projStr;
+      deficitValEl.style.color = eb.projectedDeficitAtBudget >= 0 ? 'var(--primary-bright)' : 'var(--danger)';
+      deficitSubEl.textContent = `尚未记饮食·按吃满算`;
+    } else {
+      deficitValEl.textContent = `${eb.deficitKcal >= 0 ? '-' : '+'}${Math.abs(eb.deficitKcal)}`;
+      deficitValEl.style.color = eb.deficitKcal >= 0 ? 'var(--primary-bright)' : 'var(--danger)';
+      deficitSubEl.textContent = `吃满${t.kcal}预计 ${projStr}`;
+    }
+  }
 }
 
 function renderMealCards() {
@@ -1198,7 +1254,7 @@ function renderAnalyticsTab() {
 
   const t = getActiveTargets();
   document.getElementById('calChartTargetHint').textContent = `当前日预算 ${t.kcal} kcal`;
-  const calSeries = compute7DayCalorieSeries(appState.logs, appState.date);
+  const calSeries = compute7DayCalorieSeries(appState.logs, appState.date, appState);
   document.getElementById('calChartHost').innerHTML = render7DayCalorieSVG(calSeries, t.kcal);
 }
 
@@ -1241,6 +1297,18 @@ function bindGlobalEvents() {
         document.getElementById('bwSheetDateHint').textContent = `记录日期：${appState.date}`;
       }
       openSheet(btn.dataset.openSheet);
+      return;
+    }
+
+    // 苹果健康弹窗标签与快捷千卡
+    if (btn.dataset.hktab) {
+      switchHealthSubTab(btn.dataset.hktab);
+      return;
+    }
+
+    if (btn.dataset.hkActive) {
+      const inp = document.getElementById('inHkActive');
+      if (inp) inp.value = btn.dataset.hkActive;
       return;
     }
 
@@ -1422,6 +1490,7 @@ function bindGlobalEvents() {
       });
       persist();
       renderWorkoutSplitView();
+      renderDietDashboard();
       if (appState.restConfig.autoStart && t.setType !== 'warmup') {
         restTimer.start(appState.restConfig.defaultSec || 90, t.exName, () => toast('⏱️ 组间休息完毕！'));
       }
@@ -1433,6 +1502,7 @@ function bindGlobalEvents() {
       getDayWorkouts(appState.date).splice(Number(btn.dataset.delSet), 1);
       persist();
       renderWorkoutSplitView();
+      renderDietDashboard();
       toast('已删除该组');
       return;
     }
@@ -1487,6 +1557,7 @@ function bindGlobalEvents() {
       persist();
       switchWorkoutSubTab('split');
       renderWorkoutSplitView();
+      renderDietDashboard();
       toast(`✓ 已导入模板「${rt.name}」(${added}组)`);
       return;
     }
@@ -1513,6 +1584,7 @@ function bindGlobalEvents() {
       persist();
       closeSheet('copyPrevWorkoutSheet');
       renderWorkoutSplitView();
+      renderDietDashboard();
       toast(`✓ 已复制上次${PART_LABELS[btn.dataset.copyPart]}训练（${srcSets.length}组）`);
       return;
     }
@@ -1779,6 +1851,7 @@ function bindGlobalEvents() {
         }
         persist();
         renderWorkoutSplitView();
+        renderDietDashboard();
         if (appState.restConfig.autoStart && selectedSetType !== 'warmup') {
           restTimer.start(appState.restConfig.defaultSec || 90, selectedExercise.name, () =>
             toast('⏱️ 休息完毕，准备下一组！')
@@ -1797,6 +1870,7 @@ function bindGlobalEvents() {
         appState.workoutLogs[appState.date] = [];
         persist();
         renderWorkoutSplitView();
+        renderDietDashboard();
         toast('已清空当日训练记录');
         break;
 
@@ -1917,6 +1991,7 @@ function bindGlobalEvents() {
         }
         persist();
         renderWorkoutSplitView();
+        renderDietDashboard();
         switchWorkoutSubTab('split');
         toast(`✓ 已将 ${count} 组 ${weight}kg 卧推同步写入日志`);
         break;
@@ -1958,12 +2033,110 @@ function bindGlobalEvents() {
         persist();
         closeSheet('quickWeighinSheet');
         syncDateUI();
+        renderDietDashboard();
         if (document.getElementById('view-analytics')?.classList.contains('active')) {
           renderAnalyticsTab();
         }
         toast(`✓ 已记录体重 ${bw.toFixed(1)} kg`);
         break;
       }
+
+      case 'open-health-sheet':
+        openAppleHealthSheet();
+        break;
+
+      case 'paste-sync-health': {
+        let clipText = '';
+        try {
+          clipText = await navigator.clipboard.readText();
+        } catch {}
+        const parsed = parseAppleHealthPayload(clipText, appState.date);
+        if (parsed) {
+          applyParsedHealthPayload(parsed, 'apple_shortcut');
+          closeSheet('appleHealthSheet');
+        } else {
+          openAppleHealthSheet();
+          const pasteBox = document.getElementById('inHkPasteRaw');
+          if (pasteBox) pasteBox.focus();
+          toast('请长按粘贴快捷指令数据，或直接输入活动千卡');
+        }
+        break;
+      }
+
+      case 'parse-hk-raw': {
+        const raw = document.getElementById('inHkPasteRaw')?.value || '';
+        const parsed = parseAppleHealthPayload(raw, appState.date);
+        if (!parsed) {
+          toast('未识别到热量或步数，请检查粘贴内容');
+          return;
+        }
+        applyParsedHealthPayload(parsed, 'apple_shortcut');
+        closeSheet('appleHealthSheet');
+        break;
+      }
+
+      case 'save-health-manual': {
+        const activeVal = parseFloat(document.getElementById('inHkActive')?.value);
+        const restingVal = parseFloat(document.getElementById('inHkResting')?.value);
+        const stepsVal = parseInt(document.getElementById('inHkSteps')?.value, 10);
+
+        const hVal = parseFloat(document.getElementById('inProfHeight')?.value);
+        const ageVal = parseInt(document.getElementById('inProfAge')?.value, 10);
+        const sexVal = document.getElementById('inProfSex')?.value;
+
+        appState.bodyProfile = {
+          ...(appState.bodyProfile || {}),
+          heightCm: hVal > 100 && hVal < 230 ? Math.round(hVal) : 175,
+          age: ageVal > 10 && ageVal < 100 ? ageVal : 26,
+          sex: sexVal === 'female' ? 'female' : 'male'
+        };
+
+        if (!isNaN(activeVal) && activeVal >= 0) {
+          appState.healthLogs = appState.healthLogs || {};
+          appState.healthLogs[appState.date] = {
+            activeKcal: Math.round(activeVal),
+            restingKcal: !isNaN(restingVal) && restingVal > 500 ? Math.round(restingVal) : null,
+            steps: !isNaN(stepsVal) && stepsVal > 0 ? stepsVal : null,
+            source: 'manual',
+            updatedAt: Date.now()
+          };
+        }
+        persist();
+        closeSheet('appleHealthSheet');
+        renderDietDashboard();
+        if (document.getElementById('view-analytics')?.classList.contains('active')) {
+          renderAnalyticsTab();
+        }
+        toast('✓ 已保存今日消耗与代谢参数');
+        break;
+      }
+
+      case 'clear-health-day':
+        if (appState.healthLogs?.[appState.date]) {
+          delete appState.healthLogs[appState.date];
+          persist();
+        }
+        closeSheet('appleHealthSheet');
+        renderDietDashboard();
+        if (document.getElementById('view-analytics')?.classList.contains('active')) {
+          renderAnalyticsTab();
+        }
+        toast('已恢复今日智能消耗估算');
+        break;
+
+      case 'copy-shortcut-template':
+        await copyTextWithFallback(
+          '{"fxdn_health":1,"active":"[活动能量]","resting":"[静息能量]","steps":"[步数]"}',
+          '✓ 已复制剪贴板模板'
+        );
+        break;
+
+      case 'copy-shortcut-url':
+        await copyTextWithFallback(
+          'https://josphinunnerwileyp-ux.github.io/ffxdn/?hk_active=[活动]&hk_resting=[静息]&hk_steps=[步数]',
+          '✓ 已复制自动导入链接模板'
+        );
+        break;
 
       case 'open-backup':
         document.getElementById('backupTextarea').value = '';
@@ -2107,6 +2280,109 @@ function bindGlobalEvents() {
   }
 }
 
+function switchHealthSubTab(tab) {
+  ['input', 'guide'].forEach((k) => {
+    document.getElementById(`hkTab-${k}`)?.classList.toggle('active', k === tab);
+    const panel = document.getElementById(`hkPanel-${k}`);
+    if (panel) panel.style.display = k === tab ? 'flex' : 'none';
+  });
+}
+
+function openAppleHealthSheet() {
+  const eb = computeDailyEnergyBalance({
+    date: appState.date,
+    logs: appState.logs,
+    workoutLogs: appState.workoutLogs,
+    bodyweightLogs: appState.bodyweightLogs,
+    healthLogs: appState.healthLogs,
+    bodyGoal: appState.bodyGoal,
+    bodyProfile: appState.bodyProfile
+  });
+  const saved = appState.healthLogs?.[appState.date];
+  const pasteBox = document.getElementById('inHkPasteRaw');
+  if (pasteBox) pasteBox.value = '';
+  document.getElementById('inHkActive').value = saved?.activeKcal ?? '';
+  const restingInp = document.getElementById('inHkResting');
+  restingInp.value = saved?.restingKcal ?? '';
+  restingInp.placeholder = `自动估算约 ${estimateBMR(eb.weightKg, appState.bodyProfile)}`;
+  document.getElementById('inHkSteps').value = saved?.steps ?? '';
+
+  const prof = appState.bodyProfile || {};
+  document.getElementById('inProfHeight').value = prof.heightCm || 175;
+  document.getElementById('inProfAge').value = prof.age || 26;
+  document.getElementById('inProfSex').value = prof.sex === 'female' ? 'female' : 'male';
+
+  switchHealthSubTab('input');
+  openSheet('appleHealthSheet');
+}
+
+function applyParsedHealthPayload(parsed, sourceLabel = 'apple_shortcut', silentToast = false) {
+  const targetDate = parsed.date || appState.date;
+  appState.healthLogs = appState.healthLogs || {};
+  const prev = appState.healthLogs[targetDate] || {};
+  appState.healthLogs[targetDate] = {
+    activeKcal: parsed.activeKcal !== null ? parsed.activeKcal : (prev.activeKcal ?? null),
+    restingKcal: parsed.restingKcal !== null ? parsed.restingKcal : (prev.restingKcal ?? null),
+    steps: parsed.steps !== null ? parsed.steps : (prev.steps ?? null),
+    source: sourceLabel,
+    updatedAt: Date.now()
+  };
+  if (parsed.weightKg) {
+    appState.bodyweightLogs = appState.bodyweightLogs || {};
+    appState.bodyweightLogs[targetDate] = parsed.weightKg;
+  }
+  persist();
+  syncDateUI();
+  refreshAllViews();
+  const eb = computeDailyEnergyBalance({
+    date: targetDate,
+    logs: appState.logs,
+    workoutLogs: appState.workoutLogs,
+    bodyweightLogs: appState.bodyweightLogs,
+    healthLogs: appState.healthLogs,
+    bodyGoal: appState.bodyGoal,
+    bodyProfile: appState.bodyProfile,
+    targetIntakeKcal: getActiveTargets().kcal
+  });
+  if (!silentToast) {
+    toast(`🍎 已同步苹果健康：总消耗 ${eb.totalBurnKcal} kcal`);
+  }
+}
+
+function consumeHealthUrlParamsIfAny() {
+  if (!window.location.search) return false;
+  if (!/(hk_active|hk_resting|hk_steps|active|resting|steps)=/i.test(window.location.search)) return false;
+  const parsed = parseAppleHealthPayload(window.location.search, appState.date);
+  if (!parsed) return false;
+  applyParsedHealthPayload(parsed, 'apple_shortcut', true);
+  try {
+    window.history.replaceState({}, '', window.location.pathname);
+  } catch {}
+  return true;
+}
+
+async function copyTextWithFallback(str, successMsg) {
+  try {
+    await navigator.clipboard.writeText(str);
+    toast(successMsg);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast(successMsg);
+    } catch {
+      toast('请长按代码块手动复制');
+    } finally {
+      ta.remove();
+    }
+  }
+}
+
 function init() {
   const isStandalone =
     window.navigator.standalone === true ||
@@ -2116,6 +2392,7 @@ function init() {
 
   mountRestTimerDock(document.getElementById('restTimerDock'), () => toast('⏱️ 休息结束，推下一组！'));
   bindGlobalEvents();
+  const importedFromUrl = consumeHealthUrlParamsIfAny();
   syncDateUI();
   switchMode(appState.mode, false);
   renderFoodLibraryTab();
@@ -2124,6 +2401,9 @@ function init() {
   renderWorkoutSplitView();
   renderBenchTab();
   renderRoutinesTab();
+  if (importedFromUrl) {
+    toast('🍎 已从快捷指令链接自动同步今日苹果健康！');
+  }
 
   // 异步从 IndexedDB 核对并同步最新状态
   hydrateFromIndexedDB(appState, (newerState) => {
