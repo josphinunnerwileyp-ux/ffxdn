@@ -2274,6 +2274,7 @@ function bindGlobalEvents() {
         const active = document.activeElement;
         if (!active || !scrollWrap.contains(active) || !active.matches('input, textarea, select')) {
           appShell.classList.remove('keyboard-active');
+          window.scrollTo(0, 0);
         }
       }, 120);
     });
@@ -2387,8 +2388,21 @@ function init() {
   const isStandalone =
     window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isStandalone) {
+    document.documentElement.classList.add('ios-standalone');
+  }
   const bannerEl = document.getElementById('pwaInstallBanner');
   if (isStandalone && bannerEl) bannerEl.style.display = 'none';
+
+  if ('serviceWorker' in navigator) {
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.getRegistration?.().then((reg) => reg?.update().catch(() => {})).catch(() => {});
+  }
 
   mountRestTimerDock(document.getElementById('restTimerDock'), () => toast('⏱️ 休息结束，推下一组！'));
   bindGlobalEvents();
